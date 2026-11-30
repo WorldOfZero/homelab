@@ -65,6 +65,9 @@ hestia has a known network problem, so some scrapes can fail. It has packet loss
 - 2026-11-30: From the human: disc ripper 0.0.44 adds `discripper_disc_finished_timestamp_seconds`, `_ripped_bytes`, `_read_errors` and `_rip_seconds`, with one series for each disc try. The labels are `letter`, `job_id`, `label`, `title`, `format` and `outcome`. `title` is empty unless the outcome is `filed`. The history keeps at most 200 discs for each drive.
 - 2026-11-30: Added the "Disc history" row with the "Discs" table, newest first. The ripper updates to 0.0.44 after the rip in drive E: ends. Before that, the table has no data.
 
+- 2026-11-30: Disc ripper 0.0.44 is live. The history has 123 disc tries, each with a unique `job_id`, and the four disc metrics have the same series. Prometheus drops a label with an empty value, so `title` and `format` are absent on some series. The table shows "–" for an empty or absent value.
+- 2026-11-30: From the human: disc ripper 0.0.45 separates the rip phase from the copy phase. "Rip speed" now uses `discripper_job_rip_speed_bytes`, and a new "Copy speed" panel uses `discripper_job_copy_speed_bytes`. With verifyCopy, the copy speed counts each file two times. The Drives table has an Activity column from `discripper_drive_activity`. In 0.0.45, the values of `discripper_drive_ripped_bytes`, `discripper_drive_speed_x` and `discripper_disc_ripped_bytes` go down to half one time, because a bug doubled the old values.
+
 ## Resolution
 
 <Complete this section when you close the issue.>

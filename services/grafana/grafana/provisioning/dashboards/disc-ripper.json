@@ -615,6 +615,18 @@
           "range": false,
           "instant": true,
           "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "max by (letter, drive, activity) (discripper_drive_activity{job=\"disc-ripper\"} == 1)",
+          "refId": "D",
+          "legendFormat": "",
+          "range": false,
+          "instant": true,
+          "format": "table"
         }
       ],
       "transformations": [
@@ -629,16 +641,25 @@
               "Time": true,
               "__name__": true,
               "instance": true,
-              "job": true
+              "job": true,
+              "Value #D": true
             },
             "renameByName": {
               "letter": "Drive",
               "drive": "Name",
+              "activity": "Activity",
               "Value #A": "Disc",
               "Value #B": "Health",
               "Value #C": "Bad of last 10"
             },
-            "indexByName": {}
+            "indexByName": {
+              "letter": 0,
+              "activity": 1,
+              "Value #A": 2,
+              "Value #B": 3,
+              "Value #C": 4,
+              "drive": 5
+            }
           }
         }
       ],
@@ -653,6 +674,55 @@
           "noValue": "–"
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Activity"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "idle": {
+                        "text": "idle",
+                        "color": "#898781",
+                        "index": 0
+                      },
+                      "scanning": {
+                        "text": "scanning",
+                        "color": "text",
+                        "index": 1
+                      },
+                      "ripping": {
+                        "text": "● ripping",
+                        "color": "#3987e5",
+                        "index": 2
+                      },
+                      "copying": {
+                        "text": "● copying",
+                        "color": "#9085e9",
+                        "index": 3
+                      },
+                      "waiting": {
+                        "text": "◐ waiting",
+                        "color": "#fab219",
+                        "index": 4
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
@@ -763,7 +833,7 @@
       "id": 11,
       "type": "timeseries",
       "title": "Rip speed",
-      "description": "Read speed of each active rip.",
+      "description": "Read speed of each disc that rips now, in the rip phase only.",
       "datasource": {
         "type": "prometheus",
         "uid": "${prometheus}"
@@ -774,7 +844,7 @@
             "type": "prometheus",
             "uid": "${prometheus}"
           },
-          "expr": "sum by (letter) (discripper_job_speed_bytes{job=\"disc-ripper\"})",
+          "expr": "sum by (letter) (discripper_job_rip_speed_bytes{job=\"disc-ripper\"})",
           "refId": "A",
           "legendFormat": "{{letter}}",
           "range": true
@@ -823,13 +893,82 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
+        "w": 8,
         "x": 0,
         "y": 13
       }
     },
     {
       "id": 12,
+      "type": "timeseries",
+      "title": "Copy speed",
+      "description": "Speed of each copy to the library. With verifyCopy, this counts each file two times: the copy and the read-back.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (letter) (discripper_job_copy_speed_bytes{job=\"disc-ripper\"})",
+          "refId": "A",
+          "legendFormat": "{{letter}}",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "gradientMode": "none",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "lineInterpolation": "linear",
+            "barAlignment": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 13
+      }
+    },
+    {
+      "id": 13,
       "type": "timeseries",
       "title": "Discs ripped per day",
       "description": "Discs that each drive ripped to the library or the review folder.",
@@ -892,13 +1031,13 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
-        "x": 12,
+        "w": 8,
+        "x": 16,
         "y": 13
       }
     },
     {
-      "id": 13,
+      "id": 14,
       "type": "timeseries",
       "title": "Data ripped per hour",
       "description": "Bytes that each drive ripped.",
@@ -967,7 +1106,7 @@
       }
     },
     {
-      "id": 14,
+      "id": 15,
       "type": "timeseries",
       "title": "Read errors per hour",
       "description": "MakeMKV read errors of each drive. Errors on discs that another drive reads point at a weak drive.",
@@ -1036,7 +1175,7 @@
       }
     },
     {
-      "id": 15,
+      "id": 16,
       "type": "row",
       "title": "Drive history",
       "collapsed": false,
@@ -1049,7 +1188,7 @@
       "panels": []
     },
     {
-      "id": 16,
+      "id": 17,
       "type": "table",
       "title": "Discs by outcome",
       "description": "The drive history keeps the last 200 discs of each drive. A new firmware gives a drive a new name.",
@@ -1228,7 +1367,7 @@
       }
     },
     {
-      "id": 17,
+      "id": 18,
       "type": "timeseries",
       "title": "Speed by format",
       "description": "Mean rip speed of each drive, as a multiple of 1x (DVD 1.385 MB/s, Blu-ray 4.5 MB/s).",
@@ -1297,7 +1436,7 @@
       }
     },
     {
-      "id": 18,
+      "id": 19,
       "type": "row",
       "title": "Disc history",
       "collapsed": false,
@@ -1310,7 +1449,7 @@
       "panels": []
     },
     {
-      "id": 19,
+      "id": 20,
       "type": "table",
       "title": "Discs",
       "description": "Each disc try in the drive history, newest first. Title is empty unless the disc was filed. Job is the id of the try.",
@@ -1523,6 +1662,16 @@
                         "index": 0
                       }
                     }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "index": 1
+                      }
+                    }
                   }
                 ]
               }
@@ -1544,6 +1693,16 @@
                       "result": {
                         "text": "–",
                         "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "special",
+                    "options": {
+                      "match": "null",
+                      "result": {
+                        "text": "–",
+                        "index": 1
                       }
                     }
                   }
