@@ -463,6 +463,13 @@ configs:
           static_configs:
             - targets: ["tailscale-bazarr:9707"]
 
+        # The disc ripper runs on hestia, off minerva. It uses the tailnet IP, because this container may not resolve MagicDNS names.
+        - job_name: disc-ripper
+          static_configs:
+            - targets: ["100.97.182.39:8095"]
+              labels:
+                instance: hestia
+
   loki-config:
     content: &loki-config |
       auth_enabled: false

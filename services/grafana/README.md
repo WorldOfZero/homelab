@@ -151,6 +151,7 @@ when the stack updates from Git and the image builds again. See `services/portai
 | tsidp | Status, tailnet probe, logins for each service, errors, resources and logs |
 | Media Interest | Watch time, top titles, directors, studios, genres, artists and albums, and watch history for the last 30 days. All Grafana users can see the watch history of each person. |
 | Roon | Core starts, stream problems, Bluesound device connections and errors, core resources, host load, and logs |
+| Disc Ripper | Drives, active rips, throughput, read errors and drive health of the disc ripper on the Windows PC |
 
 The Media Stack, GPU and Ollama, and Network dashboards show Jellyfin events as marks on their panels: stream starts and stops, SyncPlay group waits, and library scans. To hide a type of mark, use the switches at the top of the dashboard.
 
@@ -234,6 +235,8 @@ Port 1514 has no authentication, so all LAN devices can send lines to Loki throu
 The Tailscale sidecars serve health and metrics on all interfaces, at port 41234 in most stacks, so Prometheus can read them on `tailnet-local`. Tailnet devices can read them if the tailnet policy allows it. The minerva node has host networking, so all LAN devices can read port 41235. These ports show traffic counts, and no secrets.
 
 `docker-state-exporter` reads the Docker socket. It makes only GET calls and it publishes no port.
+
+The disc ripper's status page (port 8095 on the Windows PC) has no authentication. Tailnet devices that the policy allows can read it, and it can also be used to file discs and choose movies. Its metrics show disc labels and drive names, and no secrets.
 
 ## Agent access
 
