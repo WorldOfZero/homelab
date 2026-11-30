@@ -41,9 +41,9 @@ hestia has a known network problem, so some scrapes can fail. It has packet loss
 ## Acceptance criteria
 
 - [x] Prometheus has a `disc-ripper` scrape job for hestia port 8095.
-- [ ] The dashboard file is in `services/grafana/grafana/provisioning/dashboards/disc-ripper.json`.
+- [x] The dashboard file is in `services/grafana/grafana/provisioning/dashboards/disc-ripper.json`.
 - [x] The Grafana README lists the dashboard and the network exposure of the status page.
-- [ ] The `disc-ripper` target is up in Prometheus after the deploy.
+- [x] The `disc-ripper` target is up in Prometheus after the deploy.
 - [ ] The dashboard loads in the Homelab folder.
 - [ ] The "Active rips" panel shows a bar while a disc rips.
 
@@ -57,6 +57,9 @@ hestia has a known network problem, so some scrapes can fail. It has packet loss
 - 2026-11-30: The scrape target is the tailnet IP `100.97.182.39:8095`, with the label `instance: hestia`. The Prometheus container is on Docker bridge networks. The minerva host has `tailscale0`, so the container can probably route to tailnet IPs through the host. No current target uses a MagicDNS name from Prometheus, and it is not known if the Docker DNS on minerva can resolve these names. The blackbox exporter resolves them only because it uses the network of the Grafana sidecar. The IP comes from the Karakeep and Roon logs.
 - 2026-11-30: The sandbox can not connect to hestia (the proxy blocks it) or to minerva Docker. Thus the path is not tested. After the deploy, run `docker exec <prometheus container> wget -qO- http://100.97.182.39:8095/metrics | head` on minerva. Also check that the tailnet policy lets minerva connect to hestia on port 8095.
 - 2026-11-30: The sandbox can not read the Crafts repo, because it has no GitHub token for it. The dashboard file is not copied yet.
+- 2026-11-30: After the deploy, `up{job="disc-ripper", instance="hestia"}` is 1. Thus the tailnet IP target works from the Prometheus container.
+- 2026-11-30: The human gave a script that makes the dashboard, but the terminal cut three panel descriptions. The dashboard comes from this script, with new text for these descriptions: Version, Needs review and Active rips. Thus the file is not the same as the file in the Crafts repo.
+- 2026-11-30: All 22 queries of the dashboard run on the live Prometheus with no errors. A rip in drive E: shows in the "Active rips" query. The panels that use `delta()` show 0 until Prometheus has 1 hour or 1 day of data.
 
 ## Resolution
 
