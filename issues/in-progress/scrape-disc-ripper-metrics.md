@@ -46,6 +46,7 @@ hestia has a known network problem, so some scrapes can fail. It has packet loss
 - [x] The `disc-ripper` target is up in Prometheus after the deploy.
 - [ ] The dashboard loads in the Homelab folder.
 - [ ] The "Active rips" panel shows a bar while a disc rips.
+- [ ] The "Discs" table shows each disc of the drive history, with its title and outcome.
 
 ## Out of scope
 
@@ -60,6 +61,9 @@ hestia has a known network problem, so some scrapes can fail. It has packet loss
 - 2026-11-30: After the deploy, `up{job="disc-ripper", instance="hestia"}` is 1. Thus the tailnet IP target works from the Prometheus container.
 - 2026-11-30: The human gave a script that makes the dashboard, but the terminal cut three panel descriptions. The dashboard comes from this script, with new text for these descriptions: Version, Needs review and Active rips. Thus the file is not the same as the file in the Crafts repo.
 - 2026-11-30: All 22 queries of the dashboard run on the live Prometheus with no errors. A rip in drive E: shows in the "Active rips" query. The panels that use `delta()` show 0 until Prometheus has 1 hour or 1 day of data.
+
+- 2026-11-30: From the human: disc ripper 0.0.44 adds `discripper_disc_finished_timestamp_seconds`, `_ripped_bytes`, `_read_errors` and `_rip_seconds`, with one series for each disc try. The labels are `letter`, `job_id`, `label`, `title`, `format` and `outcome`. `title` is empty unless the outcome is `filed`. The history keeps at most 200 discs for each drive.
+- 2026-11-30: Added the "Disc history" row with the "Discs" table, newest first. The ripper updates to 0.0.44 after the rip in drive E: ends. Before that, the table has no data.
 
 ## Resolution
 
