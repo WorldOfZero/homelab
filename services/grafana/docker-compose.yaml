@@ -534,7 +534,7 @@ configs:
 
 services:
   tailscale:
-    image: tailscale/tailscale:v1.98
+    image: tailscale/tailscale:v1.106
     container_name: tailscale-grafana
     hostname: grafana # Name used within your Tailscale environment
     networks:
