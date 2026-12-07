@@ -1,0 +1,85 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+# Taildash (github.com/WorldOfZero/taildash) - a homelab homepage built from the devices on the tailnet.
+# It joins the tailnet itself with tsnet as the node "dash" with tag:dashboard, and serves 443 on the tailnet
+# only. It has no Tailscale sidecar and no host port.
+#
+# Before the first deploy, on the Docker host (datasets in the TrueNAS UI). The container runs as 65532,
+# and bind mounts keep the host owner and mode, so 65532 must own both:
+#   /mnt/Fast/Configuration/taildash/state      The tsnet state and dash.db. Owner 65532:65532, set in the
+#                                               dataset permissions in the TrueNAS UI
+#   /mnt/Fast/Configuration/taildash/secrets/ts_client_id, ts_client_secret
+#                                               The Tailscale OAuth client. The folder can stay mode 700:
+#                                                 chown 65532:65532 .../secrets/ts_client_*
+#                                                 chmod 400 .../secrets/ts_client_*
+#
+# The tailnet policy (admin console) needs a grant from tag:dashboard to the app nodes on tcp:443 and
+# tcp:8443, and grants of worldofzero.com/cap/dashboard to the people who may open the page.
+
+# See the "Overrides config" section of design/dashboard-spec.md in the taildash repo for all keys.
+# A change takes effect when Portainer redeploys the stack and recreates the container.
+# Write $ as $$, or Compose reads it as a variable.
+configs:
+  dash:
+    content: |
+      tailnet: comet-stork.ts.net
+      api:
+        client_id_file: /run/secrets/ts_client_id
+        client_secret_file: /run/secrets/ts_client_secret
+      state_dir: /state
+      hostname: dash
+      # A tailnet policy grant of this application capability decides who may open the page. The capability
+      # values give per-group tags, and "role": "admin" for operators. No value may list tag:container
+      capability: worldofzero.com/cap/dashboard
+
+      discovery:
+        tag: tag:container # The page lists the devices with this tag
+
+      services:
+        movie-night:
+          port: 8443 # The tailnet port of movie-night
+
+services:
+  dash:
+    # The version has no "v", for example 0.0.34. To upgrade, change the variable and redeploy
+    image: ghcr.io/worldofzero/taildash:${TAILDASH_VERSION:?Set TAILDASH_VERSION in the Portainer stack variables}
+    container_name: app-taildash # Name for local container management
+    user: "65532:65532" # The image's own non-root user - the state folder and secret files must be owned by it
+    networks:
+      - default
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path for its status checks
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:dashboard, which taildash advertises when it joins (a tagged key, or a key of a tag owner)
+      - TS_AUTHKEY=${TS_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/taildash/state:/state
+    configs:
+      - source: dash
+        target: /config/dash.yaml
+    secrets:
+      - ts_client_id
+      - ts_client_secret
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: always
+    logging: *logging-config
+
+# Outside Swarm, these are bind mounts of the host files, with the host owner and mode
+secrets:
+  ts_client_id:
+    file: /mnt/Fast/Configuration/taildash/secrets/ts_client_id
+  ts_client_secret:
+    file: /mnt/Fast/Configuration/taildash/secrets/ts_client_secret
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local
