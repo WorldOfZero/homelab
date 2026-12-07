@@ -35,7 +35,7 @@ Run [WorldOfZero/taildash](https://github.com/WorldOfZero/taildash) as the stack
 - [ ] The taildash node joins the tailnet as `dash` with `tag:dashboard`, and its page loads on the tailnet.
 - [ ] The state folder and the secret files are owned by 65532, the user of the image.
 - [ ] The tailnet policy grants `tag:dashboard` access to the app nodes on tcp:443 and tcp:8443.
-- [ ] movie-night has a tile and shows as serving.
+- [ ] movie-night has a tile and shows as serving, with its port from a `worldofzero.com/cap/dashboard-app` policy grant.
 - [ ] The OAuth client has only the scopes that taildash needs.
 
 ## Out of scope
@@ -49,6 +49,8 @@ Run [WorldOfZero/taildash](https://github.com/WorldOfZero/taildash) as the stack
 - 2026-12-07, from the human: pass `dash.yaml` in from the compose file as a config. The stack now holds it inline, so it is in git and changes on redeploy, not by live reload. It sets the node hostname `dash`, the application capability `worldofzero.com/cap/dashboard`, and discovery of devices with `tag:container`. In the compose files, only the `tailscale` stack advertises `tag:container`. Other sidecars show only if the admin console gives them that tag.
 - 2026-12-07, from the taildash implementer (relayed by the human): `dash.yaml` parses with the taildash config loader. The image runs as 65532, and a bind mount keeps the host owner, so the state dataset and the secret files must belong to 65532 or the first start fails. movie-night needs `port: 8443` in the config, which needs taildash 0.0.34. `exclude: [dash]` is not needed: taildash skips its own node, which has `tag:dashboard`. `TZ` does nothing, because the image logs in UTC. Inline `configs:` content needs Compose v2.23.1 or later. The movie-night and tsidp stacks already deploy with inline configs through Portainer, so the Portainer Compose is new enough.
 - 2026-12-07: The stack now sets `user: "65532:65532"` and documents the ownership in its header, adds the movie-night port, and drops `exclude` and `TZ`. The served port is 443 on the tailnet. The health check is still unknown.
+- 2026-12-07, from the taildash implementer (relayed by the human): taildash 0.0.36 reads per-app settings (port, category, name, description, icon, pin, hide, path) from the tailnet policy, through the capability `worldofzero.com/cap/dashboard-app` granted from an app's tag to `tag:dashboard`. A policy change applies within a minute, with no redeploy. `dash.yaml` needs no `services:` block. Apps with no category take one from the apps that share a tag.
+- 2026-12-07: The stack drops the `services:` block, so it needs taildash 0.0.36 or later, and the movie-night port 8443 must come from a policy grant. The service now has the `config-content` label from `services/portainer/README.md`, so a GitOps update applies a change to `dash.yaml`.
 
 ## Resolution
 

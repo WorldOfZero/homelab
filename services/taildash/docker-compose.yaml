@@ -23,11 +23,12 @@ x-logging-config:
 # tcp:8443, and grants of worldofzero.com/cap/dashboard to the people who may open the page.
 
 # See the "Overrides config" section of design/dashboard-spec.md in the taildash repo for all keys.
-# A change takes effect when Portainer redeploys the stack and recreates the container.
+# The config-content label below makes a GitOps update recreate the container when the content changes
+# (see services/portainer/README.md).
 # Write $ as $$, or Compose reads it as a variable.
 configs:
   dash:
-    content: |
+    content: &dash |
       tailnet: comet-stork.ts.net
       api:
         client_id_file: /run/secrets/ts_client_id
@@ -41,16 +42,18 @@ configs:
       discovery:
         tag: tag:container # The page lists the devices with this tag
 
-      services:
-        movie-night:
-          port: 8443 # The tailnet port of movie-night
+      # Per-app settings (port, category, name, description, icon, pin, hide, path) come from the tailnet
+      # policy: a grant from the app's tag to tag:dashboard with worldofzero.com/cap/dashboard-app. A policy
+      # change applies within a minute. A services: block here overrides the policy. Needs taildash 0.0.36
 
 services:
   dash:
-    # The version has no "v", for example 0.0.34. To upgrade, change the variable and redeploy
+    # The version has no "v", for example 0.0.36. The config needs 0.0.36 or later. To upgrade, change the variable and redeploy
     image: ghcr.io/worldofzero/taildash:${TAILDASH_VERSION:?Set TAILDASH_VERSION in the Portainer stack variables}
     container_name: app-taildash # Name for local container management
     user: "65532:65532" # The image's own non-root user - the state folder and secret files must be owned by it
+    labels:
+      config-content: *dash # Recreates the container when dash.yaml changes
     networks:
       - default
       - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path for its status checks
