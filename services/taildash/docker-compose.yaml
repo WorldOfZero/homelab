@@ -42,9 +42,8 @@ configs:
       discovery:
         tag: tag:container # The page lists the devices with this tag
 
-      # Per-app settings (port, category, name, description, icon, pin, hide, path), by node name. A grant
-      # from the app's tag to tag:dashboard with worldofzero.com/cap/dashboard-app can also set them, but
-      # the settings here win, and taildash reads the status file only on the port set here.
+      # Per-app settings (port, category, name, description, icon, pin, hide, path), by node name. Per-app
+      # settings live only here: since taildash 0.0.37 a worldofzero.com/cap/dashboard-app grant sets none.
       services:
         movie-night:
           port: 8443 # The host listener. Port 443 is the guest page, which has no taildash.json
@@ -53,6 +52,8 @@ configs:
           category: Games
         idp:
           hide: true # The tsidp login node. It has no page of its own
+        tsidp:
+          hide: true # The tsidp sidecar. Its Serve always returns 502
 
   # taildash-status: the /.well-known/taildash.json file of each app, from Prometheus. The Serve config of
   # an app's sidecar sends that path to http://taildash-status:8080/<app>. An app with no file here gets 404.
@@ -144,7 +145,7 @@ configs:
 
 services:
   dash:
-    # The version has no "v", for example 0.0.36. The config needs 0.0.36 or later. To upgrade, change the variable and redeploy
+    # The version has no "v", for example 0.0.45. The status files need 0.0.45 or later. To upgrade, change the variable and redeploy
     image: ghcr.io/worldofzero/taildash:${TAILDASH_VERSION:?Set TAILDASH_VERSION in the Portainer stack variables}
     container_name: app-taildash # Name for local container management
     user: "65532:65532" # The image's own non-root user - the state folder and secret files must be owned by it
