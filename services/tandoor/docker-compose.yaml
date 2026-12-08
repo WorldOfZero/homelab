@@ -20,6 +20,8 @@ x-api-exporter:
     # METRICS: [{"name", "help", "path", "field" (dotted), "labels" (optional)}]
     URL = os.environ["APP_URL"]
     HEADERS = {os.environ["AUTH_HEADER"]: os.environ["AUTH_VALUE"], "Accept": "application/json"}
+    if os.environ.get("HOST_HEADER"):
+        HEADERS["Host"] = os.environ["HOST_HEADER"]  # For an application that checks the Host header
     METRICS = json.loads(os.environ["METRICS"])
     PORT = int(os.environ.get("EXPORTER_PORT", "9712"))
 
@@ -227,6 +229,7 @@ services:
     user: "65534:65534"
     environment:
       APP_URL: http://127.0.0.1:9001
+      HOST_HEADER: tandoor.comet-stork.ts.net # Django refuses other host names (ALLOWED_HOSTS)
       AUTH_HEADER: Authorization
       AUTH_VALUE: Bearer ${TANDOOR_APITOKEN:?Set TANDOOR_APITOKEN in the Portainer stack variables}
       PYTHONDONTWRITEBYTECODE: "1"

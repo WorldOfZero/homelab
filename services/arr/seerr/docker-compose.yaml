@@ -20,6 +20,8 @@ x-api-exporter:
     # METRICS: [{"name", "help", "path", "field" (dotted), "labels" (optional)}]
     URL = os.environ["APP_URL"]
     HEADERS = {os.environ["AUTH_HEADER"]: os.environ["AUTH_VALUE"], "Accept": "application/json"}
+    if os.environ.get("HOST_HEADER"):
+        HEADERS["Host"] = os.environ["HOST_HEADER"]  # For an application that checks the Host header
     METRICS = json.loads(os.environ["METRICS"])
     PORT = int(os.environ.get("EXPORTER_PORT", "9712"))
 
