@@ -201,7 +201,10 @@ services:
 
   # Keeps the Tandoor shopping list and Home Assistant's todo.shopping_list the same, both ways.
   # See shopping-sync/README.md.
+  # Optional: runs only with the shopping-sync profile. Turn it on with the stack variable
+  # COMPOSE_PROFILES=shopping-sync, and set the two tokens. See shopping-sync/README.md.
   shopping-sync:
+    profiles: ["shopping-sync"]
     build: ./shopping-sync
     network_mode: service:tailscale # Reaches Tandoor on 127.0.0.1:9001, Home Assistant over the tailnet
     container_name: tandoor-shopping-sync
@@ -209,9 +212,10 @@ services:
       - TZ=America/Los_Angeles
       - TANDOOR_URL=http://127.0.0.1:9001
       - TANDOOR_HOST=tandoor.comet-stork.ts.net # Django checks the Host header against ALLOWED_HOSTS
-      - TANDOOR_TOKEN=${TANDOOR_SHOPPING_SYNC_TOKEN:?Set TANDOOR_SHOPPING_SYNC_TOKEN in the Portainer stack variables}
+      # Not required (:-): Compose checks required variables in every service, also one whose profile is off
+      - TANDOOR_TOKEN=${TANDOOR_SHOPPING_SYNC_TOKEN:-}
       - HA_URL=https://homeassistant.comet-stork.ts.net
-      - HA_TOKEN=${HA_SHOPPING_SYNC_TOKEN:?Set HA_SHOPPING_SYNC_TOKEN in the Portainer stack variables}
+      - HA_TOKEN=${HA_SHOPPING_SYNC_TOKEN:-}
       - HA_TODO_ENTITY=todo.shopping_list
       - DRY_RUN=${SHOPPING_SYNC_DRY_RUN:-true} # Logs the changes only; set SHOPPING_SYNC_DRY_RUN=false to write
     volumes:

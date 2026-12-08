@@ -36,6 +36,9 @@
 
 ## Setup
 
+0. **Turn it on.** The service is optional and runs only with the Compose profile `shopping-sync`.
+   Set the stack variable `COMPOSE_PROFILES=shopping-sync` in Portainer. Without it, the stack
+   deploys without the service, and the tokens below are not needed.
 1. **Tandoor API token.** In Tandoor: Settings, API, new token with the scope `read write`. The
    token's user must be in the household whose shopping list to sync. Set it as
    `TANDOOR_SHOPPING_SYNC_TOKEN` in the Portainer stack.

@@ -48,3 +48,10 @@ library Python, tests in `test_shopping_sync.py`. See its README.
   `SHOPPING_SYNC_DRY_RUN` unset, read the log, then set it to `false`. Before the tailnet policy
   loses its allow-all grant, add a grant from `tag:cookbook` to `tag:home-assistant` on 443
   (homelab-private, `services/tailscale/policy.hujson`).
+
+2026-12-08: The Tandoor stack had not deployed since 2026-11-08: Portainer failed with "required
+variable TANDOOR_SHOPPING_SYNC_TOKEN is missing a value", because the two tokens were not set. From
+the human: make the shopping sync optional. It now runs only with the Compose profile
+`shopping-sync` (stack variable `COMPOSE_PROFILES=shopping-sync`), and its tokens are no longer
+required variables. Compose checks required variables in every service, also one whose profile is
+off, so the profile alone was not enough.
