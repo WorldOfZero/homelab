@@ -39,6 +39,18 @@ x-taildash-status:
           {"query": "sum(jellyfin_streams_paused)", "text": ["{} paused", "{} paused"]},
           {"query": "sum(jellyfin_streams{method=\"Transcode\"})", "text": ["{} transcoding", "{} transcoding"]}
         ]
+      },
+      "radarr": {
+        "count": "sum(radarr_movie_wanted_total)",
+        "status": [{"query": "sum(radarr_movie_wanted_total)", "text": ["1 movie wanted", "{} movies wanted"]}]
+      },
+      "sonarr": {
+        "count": "sum(sonarr_episode_missing_total)",
+        "status": [{"query": "sum(sonarr_episode_missing_total)", "text": ["1 episode missing", "{} episodes missing"]}]
+      },
+      "bazarr": {
+        "count": "sum(bazarr_subtitles_wanted_total)",
+        "status": [{"query": "sum(bazarr_subtitles_wanted_total)", "text": ["1 subtitle wanted", "{} subtitles wanted"]}]
       }
     }
 

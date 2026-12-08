@@ -7,12 +7,16 @@ x-logging-config:
     tag: "{{.Name}}"
 
 configs:
+  # /.well-known/taildash.json goes to taildash-status in the taildash stack, on tailnet-local. See
+  # x-taildash-status in services/taildash/docker-compose.yaml.
   ts-serve:
     content: |
       {"TCP":{"443":{"HTTPS":true}},
       "Web":{"$${TS_CERT_DOMAIN}:443":
           {"Handlers":{"/":
-          {"Proxy":"http://127.0.0.1:6767"}}}},
+          {"Proxy":"http://127.0.0.1:6767"},
+          "/.well-known/taildash.json":
+          {"Proxy":"http://taildash-status:8080/bazarr"}}}},
       "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
     
 # Media Metadata and Request management
