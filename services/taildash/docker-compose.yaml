@@ -25,6 +25,7 @@ x-logging-config:
 # taildash-status: the /.well-known/taildash.json file of each app, from Prometheus. The Serve config of
 # an app's sidecar sends that path to http://taildash-status:8080/<app>. An app that is not listed here gets 404.
 # Each status part is left out when its query returns no data or 0, and the count is left out at 0.
+# Jellyfin: a watch party is two or more streams of the same title. SyncPlay itself has no metric.
 # The status service gets the apps in APPS_JSON and the script on its command line, not as configs:
 # Compose cannot place a config in a read-only container. A change to either one recreates the container.
 x-taildash-status:
@@ -33,6 +34,7 @@ x-taildash-status:
       "jellyfin": {
         "count": "sum(jellyfin_streams)",
         "status": [
+          {"query": "count(count by (title) (jellyfin_stream_info) > 1)", "text": ["Watch party", "{} watch parties"]},
           {"query": "sum(jellyfin_streams) - sum(jellyfin_streams_paused)", "text": ["{} playing", "{} playing"]},
           {"query": "sum(jellyfin_streams_paused)", "text": ["{} paused", "{} paused"]},
           {"query": "sum(jellyfin_streams{method=\"Transcode\"})", "text": ["{} transcoding", "{} transcoding"]}
