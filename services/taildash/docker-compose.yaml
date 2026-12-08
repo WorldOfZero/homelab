@@ -22,6 +22,94 @@ x-logging-config:
 # The tailnet policy (admin console) needs a grant from tag:dashboard to the app nodes on tcp:443 and
 # tcp:8443, and grants of worldofzero.com/cap/dashboard to the people who may open the page.
 
+# taildash-status: the /.well-known/taildash.json file of each app, from Prometheus. The Serve config of
+# an app's sidecar sends that path to http://taildash-status:8080/<app>. An app that is not listed here gets 404.
+# Each status part is left out when its query returns no data or 0, and the count is left out at 0.
+# The status service gets the apps in APPS_JSON and the script on its command line, not as configs:
+# Compose cannot place a config in a read-only container. A change to either one recreates the container.
+x-taildash-status:
+  apps: &taildash-status-apps |
+    {
+      "jellyfin": {
+        "count": "sum(jellyfin_streams)",
+        "status": [
+          {"query": "sum(jellyfin_streams) - sum(jellyfin_streams_paused)", "text": ["{} playing", "{} playing"]},
+          {"query": "sum(jellyfin_streams_paused)", "text": ["{} paused", "{} paused"]},
+          {"query": "sum(jellyfin_streams{method=\"Transcode\"})", "text": ["{} transcoding", "{} transcoding"]}
+        ]
+      }
+    }
+
+  script: &taildash-status-script |
+    import json
+    import os
+    import urllib.parse
+    import urllib.request
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    PROMETHEUS = os.environ.get("PROMETHEUS_URL", "http://prometheus:9090")
+    APPS = json.loads(os.environ["APPS_JSON"])
+
+
+    def query(expr):
+        # The value of an instant query that returns one number, or None when it returns no data.
+        url = PROMETHEUS + "/api/v1/query?" + urllib.parse.urlencode({"query": expr})
+        with urllib.request.urlopen(url, timeout=5) as response:
+            result = json.load(response)["data"]["result"]
+        if not result:
+            return None
+        return int(round(float(result[0]["value"][1])))
+
+
+    def build(app):
+        # A part with no data or 0 is left out. The file is None when nothing is left.
+        parts = []
+        for part in app.get("status", []):
+            value = query(part["query"])
+            if value:
+                one, many = part["text"]
+                parts.append((one if value == 1 else many).format(value))
+        data = {}
+        if parts:
+            data["status"] = ", ".join(parts)[:80]
+        if "count" in app:
+            count = query(app["count"])
+            if count:
+                data["count"] = max(0, min(count, 9999))
+        return data or None
+
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            # Serve strips its mount path, so the path is /<app>. Also accept /<app>/.well-known/taildash.json.
+            name = self.path.split("?")[0].strip("/").split("/")[0]
+            if name == "healthz":
+                return self.send(200, b"ok", "text/plain")
+            if name not in APPS:
+                return self.send(404, b"", "text/plain")
+            try:
+                data = build(APPS[name])
+            except Exception as error:
+                self.log_message("%s: %s", name, error)
+                return self.send(503, b"", "text/plain")
+            if data is None:
+                return self.send(404, b"", "text/plain")
+            self.send(200, json.dumps(data).encode(), "application/json")
+
+        def send(self, code, body, kind):
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_request(self, code="-", size="-"):
+            pass  # Taildash reads each file every minute, so log only errors
+
+
+    ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+
 # See the "Overrides config" section of design/dashboard-spec.md in the taildash repo for all keys.
 # The config-content label below makes a GitOps update recreate the container when the content changes
 # (see services/portainer/README.md).
@@ -55,94 +143,6 @@ configs:
         tsidp:
           hide: true # The tsidp sidecar. Its Serve always returns 502
 
-  # taildash-status: the /.well-known/taildash.json file of each app, from Prometheus. The Serve config of
-  # an app's sidecar sends that path to http://taildash-status:8080/<app>. An app with no file here gets 404.
-  # Each status part is left out when its query returns no data or 0, and the count is left out at 0.
-  taildash-status-apps:
-    content: &taildash-status-apps |
-      {
-        "jellyfin": {
-          "count": "sum(jellyfin_streams)",
-          "status": [
-            {"query": "sum(jellyfin_streams) - sum(jellyfin_streams_paused)", "text": ["{} playing", "{} playing"]},
-            {"query": "sum(jellyfin_streams_paused)", "text": ["{} paused", "{} paused"]},
-            {"query": "sum(jellyfin_streams{method=\"Transcode\"})", "text": ["{} transcoding", "{} transcoding"]}
-          ]
-        }
-      }
-
-  taildash-status-script:
-    content: &taildash-status-script |
-      import json
-      import os
-      import urllib.parse
-      import urllib.request
-      from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-
-      PROMETHEUS = os.environ.get("PROMETHEUS_URL", "http://prometheus:9090")
-      with open(os.environ.get("APPS_FILE", "/apps.json")) as f:
-          APPS = json.load(f)
-
-
-      def query(expr):
-          # The value of an instant query that returns one number, or None when it returns no data.
-          url = PROMETHEUS + "/api/v1/query?" + urllib.parse.urlencode({"query": expr})
-          with urllib.request.urlopen(url, timeout=5) as response:
-              result = json.load(response)["data"]["result"]
-          if not result:
-              return None
-          return int(round(float(result[0]["value"][1])))
-
-
-      def build(app):
-          # A part with no data or 0 is left out. The file is None when nothing is left.
-          parts = []
-          for part in app.get("status", []):
-              value = query(part["query"])
-              if value:
-                  one, many = part["text"]
-                  parts.append((one if value == 1 else many).format(value))
-          data = {}
-          if parts:
-              data["status"] = ", ".join(parts)[:80]
-          if "count" in app:
-              count = query(app["count"])
-              if count:
-                  data["count"] = max(0, min(count, 9999))
-          return data or None
-
-
-      class Handler(BaseHTTPRequestHandler):
-          def do_GET(self):
-              # Serve strips its mount path, so the path is /<app>. Also accept /<app>/.well-known/taildash.json.
-              name = self.path.split("?")[0].strip("/").split("/")[0]
-              if name == "healthz":
-                  return self.send(200, b"ok", "text/plain")
-              if name not in APPS:
-                  return self.send(404, b"", "text/plain")
-              try:
-                  data = build(APPS[name])
-              except Exception as error:
-                  self.log_message("%s: %s", name, error)
-                  return self.send(503, b"", "text/plain")
-              if data is None:
-                  return self.send(404, b"", "text/plain")
-              self.send(200, json.dumps(data).encode(), "application/json")
-
-          def send(self, code, body, kind):
-              self.send_response(code)
-              self.send_header("Content-Type", kind)
-              self.send_header("Content-Length", str(len(body)))
-              self.send_header("Cache-Control", "no-store")
-              self.end_headers()
-              self.wfile.write(body)
-
-          def log_request(self, code="-", size="-"):
-              pass  # Taildash reads each file every minute, so log only errors
-
-
-      ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
-
 services:
   dash:
     # The version has no "v", for example 0.0.45. The status files need 0.0.45 or later. To upgrade, change the variable and redeploy
@@ -173,25 +173,18 @@ services:
     restart: always
     logging: *logging-config
 
-  # Builds the taildash.json files from Prometheus. See taildash-status-apps above.
+  # Builds the taildash.json files from Prometheus. See x-taildash-status above.
   status:
     image: python:3.13-alpine3.24
     container_name: taildash-status # The sidecars proxy to this name on tailnet-local
     user: "65534:65534"
-    labels:
-      # Changes the service when a config changes, so that a Git update recreates the container.
-      config-content-apps: *taildash-status-apps
-      config-content-script: *taildash-status-script
     networks:
       - tailnet-local # Reaches Prometheus, and the sidecars reach it
     environment:
-      - PROMETHEUS_URL=http://prometheus:9090
-    configs:
-      - source: taildash-status-apps
-        target: /apps.json
-      - source: taildash-status-script
-        target: /status.py
-    command: ["python", "-u", "/status.py"]
+      PROMETHEUS_URL: http://prometheus:9090
+      PYTHONDONTWRITEBYTECODE: "1"
+      APPS_JSON: *taildash-status-apps
+    command: ["python", "-u", "-c", *taildash-status-script]
     read_only: true
     cap_drop:
       - ALL
