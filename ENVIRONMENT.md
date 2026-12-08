@@ -114,6 +114,19 @@ See `services/grafana/README.md` for `SONARR_APIKEY` and `RADARR_APIKEY`.
 
 `jellyfin` (`exporter`) uses the existing `JELLYFIN_APIKEY`.
 
+## Application API exporters
+
+The `exporter` service in each of these stacks reads counts from the API of its application for the
+taildash tiles. Set each variable on the stack of that application.
+
+| Variable | Used by | Secret? | Where |
+|---|---|---|---|
+| `TANDOOR_APITOKEN` | `tandoor` (`exporter`) — a Tandoor API token with the scope `read`, of a user whose active space holds the recipes | Yes | Portainer (secret) |
+| `AIRTRAIL_APIKEY` | `airtrail` (`exporter`) — an AirTrail API key of an admin user, for `scope=all` | Yes | Portainer (secret) |
+| `SEERR_APIKEY` | `arr/seerr` (`exporter`) — Settings → General → API Key | Yes | Portainer (secret) |
+| `THEMEARR_APIKEY` | `arr/themearr` (`exporter`) — the API key from Settings, not `THEMEARR_AUTH_TOKEN`, which is the master token | Yes | Portainer (secret) |
+| `KAVITA_APIKEY` | `kavita` (`exporter`) — an Auth Key of an admin user, because the server stats need the Admin role | Yes | Portainer (secret) |
+
 ## Karakeep metrics
 
 | Variable | Used by | Secret? | Where |

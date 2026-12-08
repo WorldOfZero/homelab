@@ -51,6 +51,29 @@ x-taildash-status:
       "bazarr": {
         "count": "sum(bazarr_subtitles_wanted_total)",
         "status": [{"query": "sum(bazarr_subtitles_wanted_total)", "text": ["1 subtitle wanted", "{} subtitles wanted"]}]
+      },
+      "tandoor": {
+        "count": "sum(tandoor_recipes)",
+        "status": [{"query": "sum(tandoor_recipes)", "text": ["1 recipe", "{} recipes"]}]
+      },
+      "airtrail": {
+        "count": "sum(airtrail_flights_completed)",
+        "status": [{"query": "sum(airtrail_flights_completed)", "text": ["1 flight", "{} flights"]}]
+      },
+      "seerr": {
+        "count": "sum(seerr_requests{status=~\"pending|processing\"})",
+        "status": [
+          {"query": "sum(seerr_requests{status=\"pending\"})", "text": ["1 request to approve", "{} requests to approve"]},
+          {"query": "sum(seerr_requests{status=\"processing\"})", "text": ["{} processing", "{} processing"]}
+        ]
+      },
+      "themearr": {
+        "count": "sum(themearr_themes_pending)",
+        "status": [{"query": "sum(themearr_themes_pending)", "text": ["1 theme wanted", "{} themes wanted"]}]
+      },
+      "kavita": {
+        "count": "sum(kavita_files)",
+        "status": [{"query": "sum(kavita_files)", "text": ["1 book", "{} books"]}]
       }
     }
 

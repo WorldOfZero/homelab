@@ -463,6 +463,14 @@ configs:
           static_configs:
             - targets: ["tailscale-bazarr:9707"]
 
+        # api-exporter in each stack: counts read from the API of the application, for the taildash tiles.
+        # Kavita caches its server stats for 10 minutes, and the counts change slowly.
+        - job_name: api-exporter
+          scrape_interval: 5m
+          scrape_timeout: 1m
+          static_configs:
+            - targets: ["tailscale-tandoor:9712", "tailscale-airtrail:9712", "tailscale-seerr:9712", "tailscale-themearr:9712", "tailscale-kavita:9712"]
+
         # The disc ripper runs on hestia, off minerva. It uses the tailnet IP, because this container may not resolve MagicDNS names.
         - job_name: disc-ripper
           static_configs:

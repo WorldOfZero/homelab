@@ -167,8 +167,9 @@ When a stream has a problem, look at the Streaming problems row, then compare th
 
 `jellyfin_stream_info` has stream titles and user names in its labels. All LAN devices can read them from Prometheus.
 
-Seerr and Themearr have no metrics endpoint. The Media Stack dashboard shows only their container
-state, resources and logs.
+Seerr and Themearr have no metrics endpoint of their own. The `exporter` service in each stack reads
+counts from their API for the `api-exporter` job, as it does for Tandoor, AirTrail and Kavita. The
+dashboards do not show these counts yet.
 
 ## Storage and retention
 
