@@ -184,12 +184,16 @@ configs:
 
 
       ThreadingHTTPServer(("0.0.0.0", 9711), Handler).serve_forever()
+  # /.well-known/taildash.json goes to taildash-status in the taildash stack, on tailnet-local. Jellyfin
+  # does not serve that path. See taildash-status-apps in services/taildash/docker-compose.yaml.
   ts-serve:
     content: |
       {"TCP":{"443":{"HTTPS":true}},
       "Web":{"$${TS_CERT_DOMAIN}:443":
           {"Handlers":{"/":
-          {"Proxy":"http://127.0.0.1:8096"}}}},
+          {"Proxy":"http://127.0.0.1:8096"},
+          "/.well-known/taildash.json":
+          {"Proxy":"http://taildash-status:8080/jellyfin"}}}},
       "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
 
 services:
