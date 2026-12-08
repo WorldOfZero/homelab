@@ -6057,6 +6057,569 @@
       }
     },
     {
+      "type": "row",
+      "title": "Seerr and Themearr",
+      "collapsed": false,
+      "panels": [],
+      "id": 2200,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 163
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Requests to approve",
+      "description": "Seerr requests that wait for approval. Read from the Seerr API by the exporter in the arr/seerr stack (job api-exporter), every 5 minutes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(seerr_requests{job=\"api-exporter\",status=\"pending\"})",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "–",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 2201,
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 164
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Requests processing",
+      "description": "Approved Seerr requests whose media is not available yet. Many here and none available can mean that Seerr does not see the media server library.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(seerr_requests{job=\"api-exporter\",status=\"processing\"})",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "–",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 2202,
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 164
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Requests available",
+      "description": "Seerr requests whose media is available.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(seerr_requests{job=\"api-exporter\",status=\"available\"})",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "–",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 2203,
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 164
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Themes wanted",
+      "description": "Movies and shows with no theme yet. Read from the Themearr API by the exporter in the arr/themearr stack (job api-exporter), every 5 minutes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(themearr_themes_pending{job=\"api-exporter\"})",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "–",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 2204,
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 164
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Themes downloaded",
+      "description": "Movies and shows with a theme.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(themearr_themes_downloaded{job=\"api-exporter\"})",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "locale",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "–",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 2205,
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 164
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Theme coverage",
+      "description": "The part of movies and shows that have a theme.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(themearr_themes_downloaded{job=\"api-exporter\"}) / (sum(themearr_themes_downloaded{job=\"api-exporter\"}) + sum(themearr_themes_pending{job=\"api-exporter\"}))",
+          "refId": "A",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "–",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "textMode": "auto",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "id": 2206,
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 164
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Seerr requests",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(seerr_requests{job=\"api-exporter\",status=\"pending\"})",
+          "refId": "A",
+          "legendFormat": "To approve",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(seerr_requests{job=\"api-exporter\",status=\"processing\"})",
+          "refId": "B",
+          "legendFormat": "Processing",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(seerr_requests{job=\"api-exporter\",status=\"available\"})",
+          "refId": "C",
+          "legendFormat": "Available",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "barAlignment": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 2207,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 168
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Themearr themes",
+      "description": "",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(themearr_themes_pending{job=\"api-exporter\"})",
+          "refId": "A",
+          "legendFormat": "Wanted",
+          "range": true
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(themearr_themes_downloaded{job=\"api-exporter\"})",
+          "refId": "B",
+          "legendFormat": "Downloaded",
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic-by-name"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            },
+            "barAlignment": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [],
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 2208,
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 168
+      }
+    },
+    {
       "id": 34,
       "type": "row",
       "title": "Trends",
@@ -6065,7 +6628,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 163
+        "y": 176
       },
       "panels": []
     },
@@ -6151,7 +6714,7 @@
         "h": 8,
         "w": 6,
         "x": 0,
-        "y": 164
+        "y": 177
       }
     },
     {
@@ -6236,7 +6799,7 @@
         "h": 8,
         "w": 6,
         "x": 6,
-        "y": 164
+        "y": 177
       }
     },
     {
@@ -6346,7 +6909,7 @@
         "h": 8,
         "w": 6,
         "x": 12,
-        "y": 164
+        "y": 177
       }
     },
     {
@@ -6456,7 +7019,7 @@
         "h": 8,
         "w": 6,
         "x": 18,
-        "y": 164
+        "y": 177
       }
     },
     {
@@ -6524,7 +7087,7 @@
         "h": 7,
         "w": 12,
         "x": 0,
-        "y": 172
+        "y": 185
       }
     },
     {
@@ -6607,7 +7170,7 @@
         "h": 7,
         "w": 12,
         "x": 12,
-        "y": 172
+        "y": 185
       }
     },
     {
@@ -6619,7 +7182,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 179
+        "y": 192
       },
       "panels": []
     },
@@ -6801,7 +7364,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 180
+        "y": 193
       }
     },
     {
@@ -6982,7 +7545,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 180
+        "y": 193
       }
     },
     {
@@ -7163,7 +7726,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 188
+        "y": 201
       }
     },
     {
@@ -7344,7 +7907,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 188
+        "y": 201
       }
     },
     {
@@ -7356,7 +7919,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 196
+        "y": 209
       },
       "panels": []
     },
@@ -7431,7 +7994,7 @@
         "h": 6,
         "w": 24,
         "x": 0,
-        "y": 197
+        "y": 210
       }
     },
     {
@@ -7468,7 +8031,7 @@
         "h": 12,
         "w": 24,
         "x": 0,
-        "y": 203
+        "y": 216
       }
     }
   ],

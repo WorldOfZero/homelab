@@ -136,17 +136,17 @@ when the stack updates from Git and the image builds again. See `services/portai
 
 | Dashboard | Shows |
 |---|---|
-| Container Health | State, health, restarts and resources of all containers, host pressure, memory, disks, network, and error logs |
-| Media Stack | Service health, each stream with its buffer and speed, playback errors, group playback, host load, library, Jellyfin background tasks and trickplay, Sonarr, Radarr and Bazarr counts and issues, and error logs |
+| Container Health | State, health, restarts and resources of all containers, the application API exporters, host pressure, memory, disks, network, and error logs |
+| Media Stack | Service health, each stream with its buffer and speed, playback errors, group playback, host load, library, Jellyfin background tasks and trickplay, Sonarr, Radarr and Bazarr counts and issues, Seerr requests, Themearr themes, and error logs |
 | Overview | Anything wrong now, applications, load, and links to the other dashboards |
 | Security | UniFi threats, unusual container behaviour, signs of compromise, and logins |
 | Storage and Backups | Pool state, free space, disk activity and backups |
 | GPU and Ollama | T400 memory and use, transcodes and Ollama requests |
 | Network | minerva traffic, tailnet paths, traffic through Tailscale DERP relays, Wi-Fi clients and Roon symptoms |
-| Flights | Status, tailnet probe, backups, resources and logs |
-| Tandoor | Status, tailnet probe, backups, resources and logs |
+| Flights | Completed flights, status, tailnet probe, backups, resources and logs |
+| Tandoor | Recipes, status, tailnet probe, backups, resources and logs |
 | Karakeep | Status, tailnet probe, bookmarks, job queues, API errors and logs |
-| Kavita | Status, tailnet probe, backups, warnings, resources and logs |
+| Kavita | Books and series, status, tailnet probe, backups, warnings, resources and logs |
 | GameScores | Rooms, players and games played, games that people asked for, page views, requests, the crawler maze under `/library`, busiest routes, status, tailnet probe, response time, restarts, errors, resources and logs |
 | tsidp | Status, tailnet probe, logins for each service, errors, resources and logs |
 | Media Interest | Watch time, top titles, directors, studios, genres, artists and albums, and watch history for the last 30 days. All Grafana users can see the watch history of each person. |
@@ -169,7 +169,8 @@ When a stream has a problem, look at the Streaming problems row, then compare th
 
 Seerr and Themearr have no metrics endpoint of their own. The `exporter` service in each stack reads
 counts from their API for the `api-exporter` job, as it does for Tandoor, AirTrail and Kavita. The
-dashboards do not show these counts yet.
+Media Stack, Tandoor, Flights and Kavita dashboards show these counts, and Container Health shows
+whether each exporter works. A failing exporter usually means a revoked key or a changed API.
 
 ## Storage and retention
 
