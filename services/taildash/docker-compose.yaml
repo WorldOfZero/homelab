@@ -42,9 +42,17 @@ configs:
       discovery:
         tag: tag:container # The page lists the devices with this tag
 
-      # Per-app settings (port, category, name, description, icon, pin, hide, path) come from the tailnet
-      # policy: a grant from the app's tag to tag:dashboard with worldofzero.com/cap/dashboard-app. A policy
-      # change applies within a minute. A services: block here overrides the policy. Needs taildash 0.0.36
+      # Per-app settings (port, category, name, description, icon, pin, hide, path), by node name. A grant
+      # from the app's tag to tag:dashboard with worldofzero.com/cap/dashboard-app can also set them, but
+      # the settings here win, and taildash reads the status file only on the port set here.
+      services:
+        movie-night:
+          port: 8443 # The host listener. Port 443 is the guest page, which has no taildash.json
+          category: Media
+        gamescores:
+          category: Games
+        idp:
+          hide: true # The tsidp login node. It has no page of its own
 
 services:
   dash:
