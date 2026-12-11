@@ -55,8 +55,6 @@ address the others can reach, and tailscaled uses it as a direct endpoint. Check
 
 | Variable | Used by | Secret? | Where |
 |---|---|---|---|
-| `PLEX_CLAIM_TOKEN` | `plex` | Yes (one-time claim token from plex.tv/claim) | Portainer (secret) |
-| `PLEX_TOKEN` | `plex` (the `plex-prometheus` exporter) | Yes | Portainer (secret) |
 | `NEXTAUTH_SECRET` | `karakeep` | Yes | Portainer (secret) |
 | `MEILI_MASTER_KEY` | `karakeep` (both the `web` app and `meilisearch`) | Yes | Portainer (secret) |
 | `NEXTAUTH_URL` | `karakeep` | No — just a URL | Env file candidate |

@@ -1,3 +1,0 @@
-# Vault
-
-Secrety things host

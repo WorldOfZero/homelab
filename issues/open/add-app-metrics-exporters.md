@@ -32,11 +32,9 @@ Candidates. Check each item in the current documentation of the application befo
 
 | Service | Method | Needs |
 |---|---|---|
-| plex | The `plex-prometheus` exporter already runs, and nothing scrapes it | A network path |
 | minecraft | The `prometheus-exporter` mod is already installed | A network path, and the port of the mod |
 | tailscale | `TS_ENABLE_METRICS` is on, on host networking | The port of the metrics endpoint |
 | jellyfin | A built-in metrics endpoint | A setting in Jellyfin |
-| caddy | A built-in metrics endpoint | A configuration change |
 | tandoor | A built-in metrics endpoint | An environment variable |
 | kuma | A built-in metrics endpoint | An API key |
 | karakeep | A built-in metrics endpoint | A token |

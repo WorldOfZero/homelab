@@ -4,7 +4,7 @@
 #
 # Tag names are the ones the Auto Collections plugin's TAG expressions match on, so the
 # collections fill in without touching the plugin. The second block ports Kometa's imdb_keyword
-# collections from services/plex/kometa/Movies.yml.
+# collections from the former Plex Kometa config (Movies.yml), removed with the plex stack.
 
 item_types: [Movie, Series]
 

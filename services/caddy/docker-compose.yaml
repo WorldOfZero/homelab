@@ -1,7 +1,0 @@
-services:
-  caddy:
-    image: caddy:2.11-alpine
-    ports: 
-      - 80:80
-      - 443:443
-      
