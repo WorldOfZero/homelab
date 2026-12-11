@@ -52,7 +52,7 @@ services:
 
   # ${SERVICE}
   application:
-    image: bellamy/wallos # Image to be used
+    image: bellamy/wallos:6.1.0 # Pinned: an untagged image pulls a new major version on any commit
     network_mode: service:tailscale # Sidecar configuration to route ${SERVICE} through Tailscale
     container_name: app-wallos # Name for local container management
     environment:

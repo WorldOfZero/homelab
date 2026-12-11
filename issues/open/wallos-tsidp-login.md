@@ -47,7 +47,7 @@ Check the paths against `https://idp.comet-stork.ts.net/.well-known/openid-confi
 
 ## Acceptance criteria
 
-- [ ] The Wallos image is pinned to 4.9.6 or later.
+- [x] The Wallos image is pinned to 4.9.6 or later.
 - [ ] A user signs in with their Tailscale identity through tsidp, and the account links to the existing user, not a duplicate.
 - [ ] A way in stays when tsidp is down (a local admin login), or Notes tells why not.
 - [ ] Each new secret is listed in `ENVIRONMENT.md`.
@@ -60,6 +60,8 @@ Check the paths against `https://idp.comet-stork.ts.net/.well-known/openid-confi
 ## Notes
 
 2026-11-09: From the human: track tsidp login for each homelab service that can use it. Ideally the services get their login from the tailnet identity.
+
+2026-12-11: Pinned `bellamy/wallos:6.1.0`. 6.0.0 changed only the data import (it replaces the account data, with a warning). 5.13.1 also escapes OIDC-provided usernames.
 
 ## Resolution
 
