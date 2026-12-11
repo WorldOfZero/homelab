@@ -347,6 +347,9 @@ configs:
             - targets: ["https://audiobookshelf.comet-stork.ts.net/healthcheck"]
               labels:
                 app: audiobookshelf
+            - targets: ["https://immich.comet-stork.ts.net/api/server/ping"]
+              labels:
+                app: immich
             - targets: ["https://games.worldofzero.com/healthz"]
               labels:
                 app: gamescores
@@ -379,6 +382,17 @@ configs:
           static_configs:
             - targets: ["tailscale-karakeep:3000"]
 
+        # Immich telemetry: the API server on 8081, the background jobs on 8082.
+        - job_name: immich
+          scrape_interval: 1m
+          static_configs:
+            - targets: ["tailscale-immich:8081"]
+              labels:
+                component: api
+            - targets: ["tailscale-immich:8082"]
+              labels:
+                component: microservices
+
         - job_name: lastfm
           scrape_interval: 2m
           static_configs:
@@ -396,6 +410,7 @@ configs:
                 - "tailscale-audiobookshelf:41234"
                 - "tailscale-bazarr:41234"
                 - "tailscale-gamescores:41234"
+                - "tailscale-immich:41234"
                 - "tailscale-grafana:41234"
                 - "tailscale-homepage:41234"
                 - "tailscale-jellyfin:41236"

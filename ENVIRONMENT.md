@@ -26,7 +26,7 @@ referencing a new variable, or stops referencing one.
 
 | Variable | Used by | Secret? | Where |
 |---|---|---|---|
-| `TS_AUTHKEY` | Sidecar in nearly every service: `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `grafana`, `homepage`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `ollama`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos` | Yes | Portainer (shared, if supported) |
+| `TS_AUTHKEY` | Sidecar in nearly every service: `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `grafana`, `homepage`, `immich`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `ollama`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos` | Yes | Portainer (shared, if supported) |
 | `TAILSCALE_AUTH_TOKEN` | `tailscale` (the main tailnet node) — same purpose as `TS_AUTHKEY` above, different name; see Improvements.md §8 | Yes | Portainer (shared, if supported) |
 | `TS_CERT_DOMAIN` | Every sidecar's `ts-serve` config (`services/*/docker-compose.yaml`, the `configs:` block) | No | Auto (not user-set) — supplied by Tailscale itself; the `$$` escaping in those files is deliberate, don't "fix" it into a Portainer variable |
 
@@ -124,6 +124,7 @@ taildash tiles. Set each variable on the stack of that application.
 | `AIRTRAIL_APIKEY` | `airtrail` (`exporter`) — an AirTrail API key of an admin user, for `scope=all` | Yes | Portainer (secret) |
 | `SEERR_APIKEY` | `arr/seerr` (`exporter`) — Settings → General → API Key | Yes | Portainer (secret) |
 | `THEMEARR_APIKEY` | `arr/themearr` (`exporter`) — the API key from Settings, not `THEMEARR_AUTH_TOKEN`, which is the master token | Yes | Portainer (secret) |
+| `IMMICH_DB_PASSWORD` | `immich` (`application`, `database`). Letters and digits only. | Yes | Portainer (secret) |
 | `KAVITA_APIKEY` | `kavita` (`exporter`) — an Auth Key of an admin user, because the server stats need the Admin role | Yes | Portainer (secret) |
 
 ## Karakeep metrics

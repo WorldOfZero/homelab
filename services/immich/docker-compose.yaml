@@ -1,0 +1,121 @@
+# Immich v3, from the release's docker-compose.yml, with a Tailscale sidecar in place of the
+# published port. Upgrade all images together, and read the release notes first: Immich
+# changes its database image between releases.
+x-immich-env: &immich-env
+  TZ: America/Los_Angeles
+  DB_HOSTNAME: database
+  DB_USERNAME: postgres
+  DB_DATABASE_NAME: immich
+  DB_PASSWORD: ${IMMICH_DB_PASSWORD:?Set IMMICH_DB_PASSWORD in the Portainer stack variables (A-Za-z0-9 only)}
+  REDIS_HOSTNAME: redis
+
+configs:
+  ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:2283"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+
+services:
+  tailscale:
+    image: tailscale/tailscale:v1.106
+    container_name: tailscale-immich
+    hostname: immich
+    networks:
+      - default
+      - tailnet-local # Shared with the other sidecars on this host so tailscaled finds a direct path instead of relaying via DERP
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_SERVE_CONFIG=/config/serve.json
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true
+      - TS_ENABLE_METRICS=true
+      - TS_LOCAL_ADDR_PORT=0.0.0.0:41234
+      - TS_ACCEPT_DNS=true # The server reaches tsidp by its tailnet name for OAuth login
+      - TS_AUTH_ONCE=true
+    configs:
+      - source: ts-serve
+        target: /config/serve.json
+    volumes:
+      - /mnt/Fast/Configuration/tailscale/state-immich:/var/lib/tailscale
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: always
+
+  application:
+    image: ghcr.io/immich-app/immich-server:v3.4.2
+    network_mode: service:tailscale # Prometheus scrapes tailscale-immich:8081 and :8082 through tailnet-local
+    container_name: app-immich
+    environment:
+      <<: *immich-env
+      IMMICH_MACHINE_LEARNING_URL: http://machine-learning:3003
+      IMMICH_TELEMETRY_INCLUDE: all
+      IMMICH_API_METRICS_PORT: "8081"
+      IMMICH_MICROSERVICES_METRICS_PORT: "8082"
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+    deploy:
+      resources:
+        reservations:
+          devices: # NVENC for video transcoding. Turn it on under Administration > Video transcoding > Hardware acceleration.
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    volumes:
+      - /mnt/Vault/Media/Immich:/data # Originals, uploads and the daily database backups
+      - /mnt/Fast/Configuration/immich/thumbs:/data/thumbs # Thumbnails on the SSD pool, read on every page
+      - /mnt/Fast/Configuration/immich/encoded-video:/data/encoded-video
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      tailscale:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      database:
+        condition: service_healthy
+    restart: always
+
+  machine-learning:
+    # CPU inference: the 4 GB GPU is shared by Jellyfin and Ollama. Use the -cuda tag to move it there.
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
+    container_name: immich-machine-learning
+    environment:
+      MACHINE_LEARNING_MODEL_REVISION: v2
+    volumes:
+      - /mnt/Fast/Configuration/immich/model-cache:/cache
+    restart: always
+
+  redis:
+    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+    container_name: immich_redis
+    healthcheck:
+      test: redis-cli ping | grep -q PONG || exit 1
+    restart: always
+
+  database:
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    container_name: immich_db
+    environment:
+      POSTGRES_PASSWORD: ${IMMICH_DB_PASSWORD}
+      POSTGRES_USER: postgres
+      POSTGRES_DB: immich
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - /mnt/Fast/Configuration/immich/postgres:/var/lib/postgresql/data # Must be a local dataset, not a network share
+    shm_size: 128mb
+    restart: always
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local
