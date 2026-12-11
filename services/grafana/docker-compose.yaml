@@ -344,6 +344,9 @@ configs:
             - targets: ["https://kavita.comet-stork.ts.net/"]
               labels:
                 app: kavita
+            - targets: ["https://audiobookshelf.comet-stork.ts.net/healthcheck"]
+              labels:
+                app: audiobookshelf
             - targets: ["https://games.worldofzero.com/healthz"]
               labels:
                 app: gamescores
@@ -390,6 +393,7 @@ configs:
           static_configs:
             - targets:
                 - "tailscale-airtrail:41234"
+                - "tailscale-audiobookshelf:41234"
                 - "tailscale-bazarr:41234"
                 - "tailscale-gamescores:41234"
                 - "tailscale-grafana:41234"

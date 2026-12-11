@@ -1,0 +1,69 @@
+configs:
+  ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:80"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+
+services:
+  tailscale:
+    image: tailscale/tailscale:v1.106
+    container_name: tailscale-audiobookshelf
+    hostname: audiobookshelf
+    networks:
+      - default
+      - tailnet-local # Shared with the other sidecars on this host so tailscaled finds a direct path instead of relaying via DERP
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_SERVE_CONFIG=/config/serve.json
+      - TS_USERSPACE=false
+      - TS_ENABLE_HEALTH_CHECK=true
+      - TS_ENABLE_METRICS=true
+      - TS_LOCAL_ADDR_PORT=0.0.0.0:41234
+      - TS_ACCEPT_DNS=true
+      - TS_AUTH_ONCE=true
+    configs:
+      - source: ts-serve
+        target: /config/serve.json
+    volumes:
+      - /mnt/Fast/Configuration/tailscale/state-audiobookshelf:/var/lib/tailscale
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - net_admin
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: always
+
+  application:
+    image: ghcr.io/advplyr/audiobookshelf:2.38.0
+    network_mode: service:tailscale
+    container_name: app-audiobookshelf
+    environment:
+      - TZ=America/Los_Angeles
+    volumes:
+      - /mnt/Vault/Media/Audiobooks:/audiobooks
+      - /mnt/Vault/Media/Podcasts:/podcasts
+      - /mnt/Fast/Configuration/audiobookshelf/config:/config # SQLite database
+      - /mnt/Fast/Configuration/audiobookshelf/metadata:/metadata # Covers, cache and the app's own backups
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:80/healthcheck"]
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    restart: always
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local
