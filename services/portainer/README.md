@@ -49,6 +49,36 @@ The label changes the service when the config changes. The content is visible in
 
 The `ts-serve` configs do not have the label. A change to one recreates nothing, so use **Pull and redeploy** for that stack. With a label, the sidecar and all services that share its network would restart when the label is first added.
 
+## Create stacks from the repo
+
+`scripts/portainer-sync.nu` creates a stack for a folder in `services/` through the Portainer API, with the Git settings above: this repo, `main`, the folder's `docker-compose.yaml`, and automatic updates every 5 minutes. It also shows which stacks lack a variable that their compose file needs.
+
+1. In Portainer, create an access token (**My account > Access tokens**).
+2. Put the stack variables in `~/.config/homelab/stack-env.yaml`, outside the repo. Values under `shared` go to every stack that uses them:
+
+   ```yaml
+   shared:
+     TS_AUTHKEY: tskey-...
+   stacks:
+     immich:
+       IMMICH_DB_PASSWORD: ...
+     arr/radarr:
+       RADARR_APIKEY: ...
+   ```
+
+3. Run it with Nushell:
+
+   ```nu
+   $env.PORTAINER_URL = "https://<portainer address>"
+   $env.PORTAINER_TOKEN = "<token>"
+   nu scripts/portainer-sync.nu plan              # each stack: in Portainer, Git updates, missing variables
+   nu scripts/portainer-sync.nu create immich     # shows the stack and asks before it creates it
+   ```
+
+The script finds an existing stack by its compose file path, so the stack names in Portainer do not have to match. It does not change existing stacks. `plan` checks the variables of an existing stack against what Portainer has, and of a new stack against the values file. A variable counts as missing when the compose file uses it with no default, as `${X}`, `${X:?...}` or `$X`.
+
+The values file holds secrets in plain text. Keep it out of the repo and readable only by you.
+
 ## GitHub token for image pulls
 
 Portainer uses a GitHub token to pull images from `ghcr.io`, and the GameScores image needs it. The token expires after 90 days. The current token expires about 2027-01-31. The issue `renew-ghcr-token` tracks this date.
