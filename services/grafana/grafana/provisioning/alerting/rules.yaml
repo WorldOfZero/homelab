@@ -547,6 +547,55 @@ groups:
     labels:
       severity: warning
     isPaused: false
+  - uid: backup-movie-night
+    title: Movie Night backup is old
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: P8E80F9AEF21F6940
+      model:
+        refId: A
+        expr: sum(count_over_time({container="movie-night_db_backup"} |= "SQL backup created successfully" [26h]))
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 100
+        queryType: instant
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: lt
+            params:
+            - 1
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+        intervalMs: 1000
+        maxDataPoints: 43200
+    noDataState: Alerting
+    execErrState: Error
+    for: 10m
+    annotations:
+      summary: Movie Night has no successful backup in the last 26 hours. The job runs each day.
+    labels:
+      severity: warning
+    isPaused: false
   - uid: backup-kavita
     title: Kavita backup is old
     condition: C
@@ -593,6 +642,57 @@ groups:
     for: 10m
     annotations:
       summary: Kavita has no successful backup in the last 26 hours. The job runs each day.
+    labels:
+      severity: warning
+    isPaused: false
+  # Portainer polls Git every 5 minutes and logs each failed deploy. A failed stack keeps its old
+  # containers, so nothing else shows it: Tandoor failed this way for a month in 2026-11.
+  - uid: portainer-deploy-failed
+    title: Portainer cannot deploy a stack
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: P8E80F9AEF21F6940
+      model:
+        refId: A
+        expr: sum by (stack_id) (count_over_time({container="ix-portainer-portainer-1"} |= "failed to deploy a docker compose stack" | regexp "stack (?P<stack_id>\\d+):" [30m]))
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 100
+        queryType: instant
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 2
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+        intervalMs: 1000
+        maxDataPoints: 43200
+    noDataState: OK
+    execErrState: Error
+    for: 15m
+    annotations:
+      summary: 'Portainer failed to deploy stack {{ $labels.stack_id }} more than twice in 30 minutes. The stack keeps its old containers. See the Portainer logs, or run nu scripts/portainer-sync.nu plan.'
     labels:
       severity: warning
     isPaused: false
