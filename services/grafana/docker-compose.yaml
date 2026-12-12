@@ -326,50 +326,30 @@ configs:
             - targets: ["alloy:12345"]
 
         # Probes use the tailnet address of each application, so they test the path that users take.
+        # The targets are the homelab.probe.url and homelab.probe.app labels of the stack sidecars.
         - job_name: blackbox
           scrape_interval: 1m
           metrics_path: /probe
           params:
             module: [http_2xx]
-          static_configs:
-            - targets: ["https://flights.comet-stork.ts.net/api/ping"]
-              labels:
-                app: flights
-            - targets: ["https://tandoor.comet-stork.ts.net/"]
-              labels:
-                app: tandoor
-            - targets: ["https://karakeep.comet-stork.ts.net/"]
-              labels:
-                app: karakeep
-            - targets: ["https://kavita.comet-stork.ts.net/"]
-              labels:
-                app: kavita
-            - targets: ["https://audiobookshelf.comet-stork.ts.net/healthcheck"]
-              labels:
-                app: audiobookshelf
-            - targets: ["https://immich.comet-stork.ts.net/api/server/ping"]
-              labels:
-                app: immich
-            - targets: ["https://games.worldofzero.com/healthz"]
-              labels:
-                app: gamescores
-            - targets: ["https://idp.comet-stork.ts.net/.well-known/openid-configuration"]
-              labels:
-                app: tsidp
-            - targets: ["https://jellyfin.comet-stork.ts.net/health"]
-              labels:
-                app: jellyfin
-            - targets: ["https://ollama.comet-stork.ts.net/api/version"]
-              labels:
-                app: ollama
-            - targets: ["https://movie-night.worldofzero.com/healthz"]
-              labels:
-                app: movie-night
+          docker_sd_configs:
+            - host: tcp://docker-socket-proxy:2375
+              refresh_interval: 1m
+              match_first_network: false # A sidecar is on its stack network and tailnet-local; keep both, and choose below
+              filters:
+                - name: label
+                  values: [homelab.probe.url]
           relabel_configs:
-            - source_labels: [__address__]
+            # docker_sd makes one target for each network of a container. The sidecars reach Prometheus on tailnet-local.
+            - source_labels: [__meta_docker_network_name]
+              regex: tailnet-local
+              action: keep
+            - source_labels: [__meta_docker_container_label_homelab_probe_url]
               target_label: __param_target
             - source_labels: [__param_target]
               target_label: instance
+            - source_labels: [__meta_docker_container_label_homelab_probe_app]
+              target_label: app
             - target_label: __address__
               replacement: tailscale:9115
 
@@ -402,34 +382,29 @@ configs:
           static_configs:
             - targets: ["nvidia-exporter:9835"]
 
-        # The bytes on each tailnet path: direct, DERP or peer relay.
+        # The bytes on each tailnet path: direct, DERP or peer relay. The sidecars come from their
+        # homelab.scrape.tailscale label; the host node uses host networking, so it stays static.
         - job_name: tailscale
+          docker_sd_configs:
+            - host: tcp://docker-socket-proxy:2375
+              refresh_interval: 1m
+              match_first_network: false # A sidecar is on its stack network and tailnet-local; keep both, and choose below
+              filters:
+                - name: label
+                  values: [homelab.scrape.tailscale]
           static_configs:
-            - targets:
-                - "tailscale-airtrail:41234"
-                - "tailscale-audiobookshelf:41234"
-                - "tailscale-bazarr:41234"
-                - "tailscale-gamescores:41234"
-                - "tailscale-immich:41234"
-                - "tailscale-grafana:41234"
-                - "tailscale-homepage:41234"
-                - "tailscale-jellyfin:41236"
-                - "tailscale-karakeep:41234"
-                - "tailscale-kavita:41234"
-                - "tailscale-kuma:41234"
-                - "tailscale-movie-night:41234"
-                - "tailscale-ollama:41234"
-                - "tailscale-radarr:41234"
-                - "tailscale-seerr:41234"
-                - "tailscale-sonarr:41234"
-                - "tailscale-tandoor:41234"
-                - "tailscale-themearr:41234"
-                - "tailscale-tsidp:41234"
-                - "tailscale-wallos:41234"
             - targets: ["192.168.1.43:41235"]
               labels:
                 node: minerva
           relabel_configs:
+            # docker_sd makes one target for each network of a container. The sidecars reach Prometheus on tailnet-local.
+            - source_labels: [__meta_docker_network_name]
+              regex: (tailnet-local)?
+              action: keep
+            - source_labels: [__meta_docker_container_name, __meta_docker_container_label_homelab_scrape_tailscale]
+              regex: /(.+);(\d+)
+              target_label: __address__
+              replacement: $${1}:$${2} # $$ escapes $ from Compose
             - source_labels: [__address__]
               regex: tailscale-(.+):\d+
               target_label: node
@@ -482,13 +457,28 @@ configs:
           static_configs:
             - targets: ["tailscale-bazarr:9707"]
 
-        # api-exporter in each stack: counts read from the API of the application, for the taildash tiles.
+        # api-exporter in each stack (services/_shared/api-exporter.yaml), found by the
+        # homelab.scrape.api-exporter label of the stack sidecar: counts for the taildash tiles.
         # Kavita caches its server stats for 10 minutes, and the counts change slowly.
         - job_name: api-exporter
           scrape_interval: 5m
           scrape_timeout: 1m
-          static_configs:
-            - targets: ["tailscale-tandoor:9712", "tailscale-airtrail:9712", "tailscale-seerr:9712", "tailscale-themearr:9712", "tailscale-kavita:9712"]
+          docker_sd_configs:
+            - host: tcp://docker-socket-proxy:2375
+              refresh_interval: 1m
+              match_first_network: false # A sidecar is on its stack network and tailnet-local; keep both, and choose below
+              filters:
+                - name: label
+                  values: [homelab.scrape.api-exporter]
+          relabel_configs:
+            # docker_sd makes one target for each network of a container. The sidecars reach Prometheus on tailnet-local.
+            - source_labels: [__meta_docker_network_name]
+              regex: tailnet-local
+              action: keep
+            - source_labels: [__meta_docker_container_name, __meta_docker_container_label_homelab_scrape_api_exporter]
+              regex: /(.+);(\d+)
+              target_label: __address__
+              replacement: $${1}:$${2} # $$ escapes $ from Compose
 
         # The disc ripper runs on hestia, off minerva. It uses the tailnet IP, because this container may not resolve MagicDNS names.
         - job_name: disc-ripper
@@ -561,40 +551,15 @@ configs:
 
 services:
   tailscale:
-    image: tailscale/tailscale:v1.106
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
     container_name: tailscale-grafana
-    hostname: grafana # Name used within your Tailscale environment
-    networks:
-      - default
-      - tailnet-local # Shared with the other sidecars on this host so tailscaled finds a direct path instead of relaying via DERP
+    hostname: grafana
     ports:
       - 3001:3000 # Grafana on the LAN
-    environment:
-      - TS_AUTHKEY=${TS_AUTHKEY}
-      - TS_STATE_DIR=/var/lib/tailscale
-      - TS_SERVE_CONFIG=/config/serve.json
-      - TS_USERSPACE=false
-      - TS_ENABLE_HEALTH_CHECK=true
-      - TS_ENABLE_METRICS=true
-      - TS_LOCAL_ADDR_PORT=0.0.0.0:41234
-      - TS_ACCEPT_DNS=true # Grafana reaches tsidp by its tailnet name. Docker names still resolve.
-      - TS_AUTH_ONCE=true
-    configs:
-      - source: ts-serve
-        target: /config/serve.json
     volumes:
       - '/mnt/Fast/Configuration/tailscale/state-grafana:/var/lib/tailscale'
-    devices:
-      - /dev/net/tun:/dev/net/tun
-    cap_add:
-      - net_admin
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"]
-      interval: 1m
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-    restart: always
     logging: *logging-config
 
   grafana:
@@ -767,6 +732,18 @@ services:
       - --path.rootfs=/host
     logging: *logging-config
 
+  # Read-only Docker API for Prometheus service discovery: lists containers and networks, nothing else.
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    restart: unless-stopped
+    environment:
+      CONTAINERS: "1"
+      NETWORKS: "1"
+      POST: "0"
+    volumes:
+      - '/var/run/docker.sock:/var/run/docker.sock:ro'
+    logging: *logging-config
+
   prometheus:
     image: prom/prometheus:v3.15.1
     labels:
@@ -792,6 +769,7 @@ services:
       - '/mnt/Fast/Telemetry/prometheus:/prometheus' # Must be owned by 65534:65534
     depends_on:
       - cadvisor
+      - docker-socket-proxy
     logging: *logging-config
 
 networks:

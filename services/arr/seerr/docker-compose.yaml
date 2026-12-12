@@ -6,71 +6,8 @@ x-logging-config:
     max-file: "3"
     tag: "{{.Name}}"
 
-# api-exporter: reads counts from the API of the application and serves them on :9712/metrics for
-# Prometheus, which taildash-status reads for the tile. The same script is in each stack that uses it.
-# It runs with python -c and reads METRICS from the environment, so the container can stay read-only.
-x-api-exporter:
-  script: &api-exporter-script |
-    import json
-    import os
-    import urllib.request
-    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-
-    # Reads counts from the API of the application and serves them as Prometheus gauges.
-    # METRICS: [{"name", "help", "path", "field" (dotted), "labels" (optional)}]
-    URL = os.environ["APP_URL"]
-    HEADERS = {os.environ["AUTH_HEADER"]: os.environ["AUTH_VALUE"], "Accept": "application/json"}
-    if os.environ.get("HOST_HEADER"):
-        HEADERS["Host"] = os.environ["HOST_HEADER"]  # For an application that checks the Host header
-    METRICS = json.loads(os.environ["METRICS"])
-    PORT = int(os.environ.get("EXPORTER_PORT", "9712"))
-
-
-    def get(path):
-        request = urllib.request.Request(URL + path, headers=HEADERS)
-        with urllib.request.urlopen(request, timeout=20) as response:
-            return json.load(response)
-
-
-    def lines():
-        out, seen, responses, ok = [], set(), {}, 1
-        for metric in METRICS:
-            try:
-                if metric["path"] not in responses:
-                    responses[metric["path"]] = get(metric["path"])
-                value = responses[metric["path"]]
-                for key in metric["field"].split("."):
-                    value = value[key]
-                value = float(value)
-            except Exception as error:
-                print("%s: %s" % (metric["name"], error), flush=True)
-                responses[metric["path"]] = {}
-                ok = 0
-                continue
-            if metric["name"] not in seen:
-                out += ["# HELP %s %s" % (metric["name"], metric["help"]), "# TYPE %s gauge" % metric["name"]]
-                seen.add(metric["name"])
-            labels = ",".join('%s="%s"' % item for item in metric.get("labels", {}).items())
-            out.append("%s%s %s" % (metric["name"], "{%s}" % labels if labels else "", value))
-        out.append("api_exporter_success %d" % ok)
-        return out
-
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_GET(self):
-            body = ("\n".join(lines()) + "\n").encode() if self.path == "/metrics" else b"ok\n"
-            self.send_response(200)
-            self.send_header("Content-Type", "text/plain; version=0.0.4")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def log_request(self, code="-", size="-"):
-            pass
-
-
-    ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
-
+# exporter: extends services/_shared/api-exporter.yaml. It reads counts from the API of the application
+# and serves them on :9712/metrics for Prometheus, which taildash-status reads for the tile.
 configs:
   # /.well-known/taildash.json goes to taildash-status in the taildash stack, on tailnet-local. See
   # x-taildash-status in services/taildash/docker-compose.yaml.
@@ -87,43 +24,15 @@ configs:
 # Media Metadata and Request management
 services:
   tailscale:
-    image: tailscale/tailscale:v1.106 # Image to be used
-    container_name: tailscale-seerr # Name for local container management
-    hostname: seerr # Name used within your Tailscale environment
-    networks:
-      - default
-      - tailnet-local # Shared with the other sidecars on this host so tailscaled finds a direct path instead of relaying via DERP
-    environment:
-      - TS_AUTHKEY=${TS_AUTHKEY}
-      - TS_STATE_DIR=/var/lib/tailscale
-      - TS_SERVE_CONFIG=/config/serve.json # Tailscale Serve configuration to expose the web interface on your local Tailnet - remove this line if not required
-      - TS_USERSPACE=false
-      - TS_ENABLE_HEALTH_CHECK=true # Enable healthcheck endpoint: "/healthz"
-      - TS_ENABLE_METRICS=true
-      - TS_LOCAL_ADDR_PORT=0.0.0.0:41234 # The <addr>:<port> for the healthz and metrics endpoints
-      - TS_ACCEPT_DNS=true # Uncomment when using MagicDNS
-      - TS_AUTH_ONCE=true
-    configs:
-      - source: ts-serve
-        target: /config/serve.json
+    extends:
+      file: ../../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-seerr
+    hostname: seerr
+    labels:
+      homelab.scrape.api-exporter: "9712"
     volumes:
       - '/mnt/Fast/Configuration/tailscale/state-seerr:/var/lib/tailscale'
-    devices:
-      - /dev/net/tun:/dev/net/tun # Network configuration for Tailscale to work
-    cap_add:
-      - net_admin # Tailscale requirement
-    #ports:
-    #  - 0.0.0.0:${SERVICEPORT}:${SERVICEPORT} # Binding port ${SERVICE}PORT to the local network - may be removed if only exposure to your Tailnet is required
-    # If any DNS issues arise, use your preferred DNS provider by uncommenting the config below
-    # dns: 
-    #   - ${DNS_SERVER}
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # Check Tailscale has a Tailnet IP and is operational
-      interval: 1m # How often to perform the check
-      timeout: 10s # Time to wait for the check to succeed
-      retries: 3 # Number of retries before marking as unhealthy
-      start_period: 10s # Time to wait before starting health checks
-    restart: always
   application: # Managing requests
     image: ghcr.io/seerr-team/seerr:v3.5.2
     init: true
@@ -151,15 +60,15 @@ services:
 
   # Open requests from the Seerr API: pending is waiting for approval, processing is approved and not yet available.
   exporter:
-    image: python:3.13-alpine3.24
+    extends:
+      file: ../../_shared/api-exporter.yaml
+      service: api-exporter
     container_name: seerr-exporter
     network_mode: service:tailscale # Prometheus scrapes tailscale-seerr:9712 through tailnet-local
-    user: "65534:65534"
     environment:
       APP_URL: http://127.0.0.1:5055
       AUTH_HEADER: X-Api-Key
       AUTH_VALUE: ${SEERR_APIKEY:?Set SEERR_APIKEY in the Portainer stack variables}
-      PYTHONDONTWRITEBYTECODE: "1"
       METRICS: |
         [
           {
@@ -190,14 +99,6 @@ services:
             }
           }
         ]
-    command: ["python", "-u", "-c", *api-exporter-script]
-    read_only: true
-    cap_drop:
-      - ALL
-    security_opt:
-      - no-new-privileges:true
-    mem_limit: 64m
-    restart: unless-stopped
     logging: *logging-config
 
 networks:

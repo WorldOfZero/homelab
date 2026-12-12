@@ -11,12 +11,27 @@ export def strings [] {
     }
 }
 
+# The strings of a compose file, with those of the services it extends from other files
+# (services/_shared/*.yaml), because Compose interpolates those with the stack's variables too.
+export def compose-strings [file: path] {
+    let doc = (open $file)
+    let dir = ($file | path dirname)
+    let extended = ($doc.services? | default {} | values | each {|service|
+        let e = ($service.extends? | default null)
+        if ($e | describe | str starts-with "record") and ($e.file? | is-not-empty) {
+            open ($dir | path join $e.file) | get services | get $e.service | strings
+        } else {
+            []
+        }
+    } | flatten)
+    ($doc | strings) ++ $extended
+}
+
 # The variables a compose file reads, as `${X}`, `${X:-default}`, `${X:?error}` or `$X`.
 # `$$` is an escape for the container, not a variable.
 # required: the stack breaks without it (no default); optional: it has a default.
 export def compose-variables [file: path] {
-    open $file
-    | strings
+    compose-strings $file
     | each {|s|
         $s
         | str replace --all '$$' ''

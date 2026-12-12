@@ -6,7 +6,7 @@ x-logging-config:
     max-size: "10m"
     max-file: "3"
     tag: "{{.Name}}"
-    
+
 services:
   sunshine:
     image: ghcr.io/lizardbyte/sunshine:v2026.929.125923-ubuntu-24.04

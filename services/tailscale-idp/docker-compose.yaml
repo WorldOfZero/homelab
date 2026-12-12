@@ -5,7 +5,7 @@ x-logging-config:
     max-size: "10m"
     max-file: "3"
     tag: "{{.Name}}"
-    
+
 configs:
   ts-serve:
     content: |
@@ -17,46 +17,19 @@ configs:
     
 services:
   tailscale:
-    image: tailscale/tailscale:v1.106 # Image to be used
-    container_name: tailscale-tsidp # Name for local container management
-    hostname: tsidp # Name used within your Tailscale environment
-    networks:
-      - default
-      - tailnet-local # Shared with the other sidecars on this host so tailscaled finds a direct path instead of relaying via DERP
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-tsidp
+    hostname: tsidp
     environment:
-      - TS_AUTHKEY=${TS_AUTHKEY}
-      - TS_STATE_DIR=/var/lib/tailscale
-      - TS_SERVE_CONFIG=/config/serve.json # Tailscale Serve configuration to expose the web interface on your local Tailnet - remove this line if not required
-      - TS_USERSPACE=false
-      - TS_ENABLE_HEALTH_CHECK=true # Enable healthcheck endpoint: "/healthz"
-      - TS_ENABLE_METRICS=true
-      - TS_LOCAL_ADDR_PORT=0.0.0.0:41234 # The <addr>:<port> for the healthz and metrics endpoints
-      - TS_ACCEPT_DNS=true # Uncomment when using MagicDNS
-      - TS_AUTH_ONCE=true
-      - TS_EXTRA_ARGS=--advertise-tags=tag:tsidp # Applies only at the first login. For a registered node, set the tag in the admin console
-    configs:
-      - source: ts-serve
-        target: /config/serve.json
+      TS_EXTRA_ARGS: "--advertise-tags=tag:tsidp" # Applies only at the first login. For a registered node, set the tag in the admin console
+    labels:
+      homelab.probe.url: https://idp.comet-stork.ts.net/.well-known/openid-configuration
+      homelab.probe.app: tsidp
     volumes:
       - '/mnt/Fast/Configuration/tailscale/state-tsidp:/var/lib/tailscale'
-    devices:
-      - /dev/net/tun:/dev/net/tun # Network configuration for Tailscale to work
-    cap_add:
-      - net_admin # Tailscale requirement
-    #ports:
-    #  - 0.0.0.0:${SERVICEPORT}:${SERVICEPORT} # Binding port ${SERVICE}PORT to the local network - may be removed if only exposure to your Tailnet is required
-    # If any DNS issues arise, use your preferred DNS provider by uncommenting the config below
-    # dns: 
-    #   - ${DNS_SERVER}
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # Check Tailscale has a Tailnet IP and is operational
-      interval: 1m # How often to perform the check
-      timeout: 10s # Time to wait for the check to succeed
-      retries: 3 # Number of retries before marking as unhealthy
-      start_period: 10s # Time to wait before starting health checks
-    restart: always
-  # Experimentally adding tailscale as an auth provider.
-  # See: https://github.com/tailscale/tsidp
+
   tsidp:
     image: ghcr.io/tailscale/tsidp:v0.0.18
     network_mode: service:tailscale

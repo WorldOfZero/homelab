@@ -184,7 +184,7 @@ services:
   dash:
     # The version has no "v", for example 0.0.45. The status files need 0.0.45 or later. To upgrade, change the variable and redeploy
     image: ghcr.io/worldofzero/taildash:${TAILDASH_VERSION:?Set TAILDASH_VERSION in the Portainer stack variables}
-    container_name: app-taildash # Name for local container management
+    container_name: app-taildash
     user: "65532:65532" # The image's own non-root user - the state folder and secret files must be owned by it
     labels:
       config-content: *dash # Recreates the container when dash.yaml changes

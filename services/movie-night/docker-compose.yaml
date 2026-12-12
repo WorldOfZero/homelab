@@ -23,41 +23,19 @@ configs:
 # Movie Night (github.com/WorldOfZero/movie-night) - people vote on movies from Jellyfin on their
 # phones, and a TV page shows the result.
 services:
-  # Tailscale Sidecar Configuration
   tailscale:
-    image: tailscale/tailscale:v1.106 # Image to be used
-    container_name: tailscale-movie-night # Name for local container management
-    hostname: movie-night # Name used within your Tailscale environment
-    networks:
-      - default
-      - tailnet-local # Shared with the other sidecars on this host. The application also reaches Jellyfin and Prometheus reaches the application through it
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-movie-night
+    hostname: movie-night
     environment:
-      - TS_AUTHKEY=${TS_AUTHKEY}
-      - TS_STATE_DIR=/var/lib/tailscale
-      - TS_SERVE_CONFIG=/config/serve.json # Tailscale Serve configuration, on the tailnet only
-      - TS_USERSPACE=false
-      - TS_ENABLE_HEALTH_CHECK=true              # Enable healthcheck endpoint: "/healthz"
-      - TS_ENABLE_METRICS=true
-      - TS_LOCAL_ADDR_PORT=0.0.0.0:41234       # The <addr>:<port> for the healthz and metrics endpoints
-      - TS_ACCEPT_DNS=true
-      - TS_AUTH_ONCE=true
-      - TS_EXTRA_ARGS=--advertise-tags=tag:movie-night # Applies only at the first login. For a registered node, set the tag in the admin console
-    configs:
-      - source: ts-serve
-        target: /config/serve.json
+      TS_EXTRA_ARGS: "--advertise-tags=tag:movie-night" # Applies only at the first login. For a registered node, set the tag in the admin console
+    labels:
+      homelab.probe.url: https://movie-night.worldofzero.com/healthz
+      homelab.probe.app: movie-night
     volumes:
-      - /mnt/Fast/Configuration/tailscale/state-movie-night:/var/lib/tailscale # Tailscale requirement
-    devices:
-      - /dev/net/tun:/dev/net/tun # Network configuration for Tailscale to work
-    cap_add:
-      - net_admin # Tailscale requirement
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:41234/healthz"] # Check Tailscale has a Tailnet IP and is operational
-      interval: 1m # How often to perform the check
-      timeout: 10s # Time to wait for the check to succeed
-      retries: 3 # Number of retries before marking as unhealthy
-      start_period: 10s # Time to wait before starting health checks
-    restart: always
+      - /mnt/Fast/Configuration/tailscale/state-movie-night:/var/lib/tailscale
     logging: *logging-config
 
   db:
@@ -96,8 +74,8 @@ services:
 
   application:
     image: ghcr.io/worldofzero/movie-night:${MOVIE_NIGHT_VERSION:?Set MOVIE_NIGHT_VERSION in the Portainer stack variables}
-    network_mode: service:tailscale # Sidecar configuration to route the application through Tailscale
-    container_name: app-movie-night # Name for local container management
+    network_mode: service:tailscale
+    container_name: app-movie-night
     environment:
       - TZ=America/Los_Angeles
       - DATABASE_URL=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}?sslmode=disable
@@ -123,10 +101,10 @@ services:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "/movie-night", "healthcheck"] # The image has no shell or curl
-      interval: 1m # How often to perform the check
-      timeout: 10s # Time to wait for the check to succeed
-      retries: 3 # Number of retries before marking as unhealthy
-      start_period: 30s # Time to wait before starting health checks
+      interval: 1m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
     restart: always
     logging: *logging-config
 

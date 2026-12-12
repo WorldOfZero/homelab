@@ -189,7 +189,7 @@ has no backup, and a loss of `Fast` loses it.
 
 ## Tailnet probes
 
-The `blackbox` service checks each application at its tailnet address each minute, so a failure can come from DNS, Tailscale, TLS or the application. The tailnet policy must allow access from the `grafana` node to each application. To add a target, change the `blackbox` job in `docker-compose.yaml`.
+The `blackbox` service checks each application at its tailnet address each minute, so a failure can come from DNS, Tailscale, TLS or the application. The tailnet policy must allow access from the `grafana` node to each application. Prometheus finds the targets itself: it reads the `homelab.probe.url` and `homelab.probe.app` labels of the stack sidecars through `docker-socket-proxy`, a read-only view of the Docker API. To add a target, set those labels on the stack's `tailscale` service. The `tailscale` and `api-exporter` jobs find their targets the same way, from the `homelab.scrape.tailscale` and `homelab.scrape.api-exporter` labels. See `services/_shared/tailscale.yaml`.
 
 ## Alerts
 

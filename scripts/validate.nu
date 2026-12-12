@@ -24,6 +24,12 @@ def compose-files [] {
     glob ($root | path join "services/**/docker-compose.yaml") | sort | each {|f| $f | path relative-to $root }
 }
 
+# The service definitions that stacks extend (services/_shared/*.yaml).
+def shared-files [] {
+    let root = (repo-root)
+    glob ($root | path join "services/_shared/*.yaml") | sort | each {|f| $f | path relative-to $root }
+}
+
 # Every variable set to a placeholder, so that required ones resolve.
 def placeholder-env [file: string] {
     compose-variables $file | reduce --fold {} {|v, acc| $acc | insert $v.name "ci-placeholder" }
@@ -96,7 +102,8 @@ def check-telemetry-configs [] {
         if $content == null {
             problem "telemetry" $f $"config ($c.config) not found."
         } else {
-            $content | save --force ($dir | path join $c.file)
+            # `config` output escapes $ as $$, so that it loads again. The container gets single $.
+            $content | str replace --all '$$' '$' | save --force ($dir | path join $c.file)
             let image = ($stack.services | get $c.service | get image)
             let out = (run-tool $image $dir [--entrypoint $c.entrypoint $image ...$c.args])
             if $out.exit_code != 0 {
@@ -155,7 +162,7 @@ def main [
     let problems = (
         $broken
         ++ (check-compose $files)
-        ++ (check-images $files)
+        ++ (check-images ($files ++ (shared-files)))
         ++ (check-environment-doc $files)
         ++ (check-dashboards)
         ++ (check-alerts)
