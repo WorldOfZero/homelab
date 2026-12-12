@@ -2,5 +2,49 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "dependencyDashboard": true,
+  "packageRules": [
+    {
+      "description": "Patch updates and digest refreshes deploy themselves once the validate workflow passes. Minor and major updates wait for review.",
+      "matchUpdateTypes": [
+        "patch",
+        "digest"
+      ],
+      "automerge": true,
+      "automergeType": "pr"
+    },
+    {
+      "description": "hotio tags are release-<app version>, for example release-4.0.20.3014, and hotio rebuilds them in place when its base image changes. The images are pinned by digest, and the digest refreshes and the rare new app versions come as one grouped pull request on the first day of the month.",
+      "matchPackageNames": [
+        "ghcr.io/hotio/**"
+      ],
+      "versioning": "regex:^release-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:\\.(?<build>\\d+))?$",
+      "groupName": "hotio arr images",
+      "schedule": [
+        "* 0-5 1 * *"
+      ],
+      "pinDigests": true
+    },
+    {
+      "description": "Immich: the server, machine learning and database images must move together, after reading the release notes.",
+      "matchPackageNames": [
+        "ghcr.io/immich-app/**"
+      ],
+      "groupName": "immich",
+      "automerge": false
+    },
+    {
+      "description": "Database major versions need a dump and restore, so never take them automatically.",
+      "matchPackageNames": [
+        "postgres",
+        "docker.io/postgres",
+        "prodrigestivill/postgres-backup-local"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    }
   ]
 }

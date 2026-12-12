@@ -61,7 +61,7 @@ services:
     restart: always
   application: # Shows Metadata
     container_name: sonarr
-    image: ghcr.io/hotio/sonarr
+    image: ghcr.io/hotio/sonarr:release-4.0.20.3014@sha256:9849e81aa101db2940e8dc32ed2b02fc17526609f862d770a5bdc8fbb6b72973 # hotio rebuilds a version tag in place, so pin the digest too
     network_mode: service:tailscale
     environment:
       - PUID=1000

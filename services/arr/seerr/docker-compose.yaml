@@ -125,7 +125,7 @@ services:
       start_period: 10s # Time to wait before starting health checks
     restart: always
   application: # Managing requests
-    image: ghcr.io/seerr-team/seerr:latest
+    image: ghcr.io/seerr-team/seerr:v3.5.2
     init: true
     network_mode: service:tailscale
     container_name: app-seerr

@@ -10,7 +10,7 @@ x-logging-config:
 
 services:
   minecraft-server:
-    image: itzg/minecraft-server:stable-java21
+    image: itzg/minecraft-server:2026.12.0-java21
     tty: true
     stdin_open: true
     restart: unless-stopped

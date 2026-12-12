@@ -62,7 +62,7 @@ services:
 
   application: # Subtitle Metadata
     container_name: bazarr
-    image: ghcr.io/hotio/bazarr
+    image: ghcr.io/hotio/bazarr:release-1.6.2@sha256:ec5a97b73c962abdf1b753b09ae5affc592052060aa8ca2ff26a3f7d98fde180 # hotio rebuilds a version tag in place, so pin the digest too
     network_mode: service:tailscale
     environment:
       - PUID=1000

@@ -9,7 +9,7 @@ x-logging-config:
 
 services:
   roonserver:
-    image: steefdebruijn/docker-roonserver:debian-12-slim
+    image: steefdebruijn/docker-roonserver:debian-12-slim # Floating tag on purpose: the image only installs Roon, which updates itself in /app
     restart: unless-stopped
     # Macvlan instead of network_mode: host (#diagnose-roon-disconnects): Roon's bundled
     # .NET runtime crashes with "An invalid IP address was specified" (dotnet/runtime#49515)

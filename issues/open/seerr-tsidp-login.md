@@ -26,11 +26,11 @@ Let users sign in to Seerr with their Tailscale identity through tsidp, when See
 
 ## Context
 
-Seerr (`ghcr.io/seerr-team/seerr:latest`) has no OIDC login in a stable release. The Seerr discussions #1529 and #2721 test OIDC in development builds, and the maintainers warn that it can break, and that it may not be compatible with later versions.
+Seerr (`ghcr.io/seerr-team/seerr`, pinned to v3.5.2 on 2026-12-12) has no OIDC login in a stable release. The Seerr discussions #1529 and #2721 test OIDC in development builds, and the maintainers warn that it can break, and that it may not be compatible with later versions.
 
 Wait for a release that has OIDC. Until then, users sign in with their Jellyfin account. If [[jellyfin-tsidp-login]] is done first, check if Seerr's Jellyfin login still works with password login.
 
-When OIDC is released, the discussions say that the redirect URI is `https://seerr.comet-stork.ts.net/login`. The sidecar has `TS_ACCEPT_DNS=true`. Pin the image tag then, because `latest` can change at any commit (see `services/portainer/README.md`).
+When OIDC is released, the discussions say that the redirect URI is `https://seerr.comet-stork.ts.net/login`. The sidecar has `TS_ACCEPT_DNS=true`. Move the pinned tag to that release.
 
 ## Acceptance criteria
 

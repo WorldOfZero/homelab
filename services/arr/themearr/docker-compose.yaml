@@ -125,7 +125,7 @@ services:
 
   application:
     container_name: themearr
-    image: ghcr.io/themearr/themearr:latest
+    image: ghcr.io/themearr/themearr:v1.52.1
     network_mode: service:tailscale
     user: "999:999" # Image's own built-in non-root user - host dir must be chowned to match
     environment:
