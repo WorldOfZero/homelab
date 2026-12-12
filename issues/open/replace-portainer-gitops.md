@@ -47,10 +47,11 @@ Candidates:
 | Nomad | Nomad Variables, or Vault | Rejected on 2026-12-11. It has most of the costs of k3s (rewrite every stack as job specs, a new scheduler to run) and a smaller ecosystem, with no Tailscale operator. |
 | Stay on Portainer | As now | Cheapest. Does not fix the per-stack variables. |
 
-Recommendation from the 2026-12-11 survey: try doco-cd with SOPS. The values become reviewable, and encrypted, in Git, `TS_AUTHKEY` is one shared file, and a new stack is one folder. Move one low-risk stack (wallos or audiobookshelf) first, keep Portainer for the rest, then migrate stack by stack. Portainer can stay for viewing containers.
+Recommendation from the 2026-12-11 survey: try doco-cd. A new stack is one folder. Secrets come from a secrets manager, not from Git (see Notes, 2026-12-12). Move one low-risk stack (wallos or audiobookshelf) first, keep Portainer for the rest, then migrate stack by stack. Portainer can stay for viewing containers.
 
 Open questions:
-- Where the age key lives on minerva (Fast/Configuration, created in the TrueNAS UI), and its offline copy.
+- Which secrets manager: Infisical, OpenBao (or Vault), Bitwarden Secrets Manager or 1Password Connect. It must run without the stacks it serves, or be outside minerva, and the deploy tool must read it (doco-cd lists several external providers).
+- Where the secrets manager's own bootstrap credential lives, and its offline copy.
 - Whether doco-cd recreates a service when only an inline config changes, and whether it pulls only changed stacks.
 - Arcane: can Git-managed env values be encrypted, or must secrets stay in its UI or a host `.env.global`? Does a Git sync recreate a service when only an inline config changes?
 - Own platform: which of the gaps above the existing tools cannot close. Build it only for those.
@@ -70,7 +71,11 @@ Open questions:
 
 ## Notes
 
-<Record progress, findings, and open questions here while the work continues.>
+2026-12-12: From the human: use a secrets manager for the stack secrets, not secrets in the repo (no SOPS or other encrypted files in Git). The repo keeps only the variable names, as `ENVIRONMENT.md` and the compose files do now. The SOPS columns in the table above are kept only for comparison.
+
+2026-12-12: From the human: homelab-private already manages the Tailscale ACLs (tailnet policy, grants, tests) as code. They stay there; this issue does not move them.
+
+2026-12-12: `scripts/portainer-sync.nu` (bookmark `portainer-sync`) creates Portainer stacks from the repo and lists missing variables. It reads values from a local file today; point it at the secrets manager when one is chosen.
 
 ## Resolution
 
