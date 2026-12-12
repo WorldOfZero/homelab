@@ -1,0 +1,22 @@
+# Checks each change before Portainer deploys it. Renovate merges its patch updates only when this passes.
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: hustcer/setup-nu@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
+        with:
+          version: "0.115.1"
+      - name: Compose files, images, ENVIRONMENT.md, dashboards, alerts and telemetry configs
+        run: nu scripts/validate.nu

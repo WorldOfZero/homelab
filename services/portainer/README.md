@@ -1,6 +1,6 @@
 # Portainer
 
-Portainer deploys the stacks in this repo from Git.
+Portainer deploys the stacks in this repo from Git. It runs on minerva as the TrueNAS app `ix-portainer`, not as a stack from this repo, so this folder has no compose file.
 
 ## Automatic Git updates
 
