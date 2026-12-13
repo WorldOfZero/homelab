@@ -75,7 +75,7 @@ services:
     restart: always
 
   redis:
-    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c33553735d7147016032d5aefaa14c828e611eb9dfd
+    image: docker.io/valkey/valkey:9@sha256:1789cb9924bde095461d6d1f4543deefa5929aaff7808a86f4b8f0f275a60b91
     container_name: immich_redis
     healthcheck:
       test: redis-cli ping | grep -q PONG || exit 1
