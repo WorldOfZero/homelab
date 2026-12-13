@@ -31,7 +31,7 @@ services:
       - '/mnt/Fast/Configuration/tailscale/state-tsidp:/var/lib/tailscale'
 
   tsidp:
-    image: ghcr.io/tailscale/tsidp:v0.0.18
+    image: ghcr.io/tailscale/tsidp:v0.0.23
     network_mode: service:tailscale
     container_name: app-tsidp
     restart: unless-stopped
