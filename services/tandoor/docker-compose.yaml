@@ -74,7 +74,7 @@ services:
     logging: *logging-config
 
   application:
-    image: vabene1111/recipes:2.7.2
+    image: vabene1111/recipes:2.7.9
     network_mode: service:tailscale
     container_name: app-tandoor
     environment:
