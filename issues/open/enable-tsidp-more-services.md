@@ -36,6 +36,7 @@ Check the current documentation of each candidate before you start:
 | AirTrail (Flights) | Done. Set in the AirTrail UI (Settings, OAuth). |
 | Tandoor | In progress. See [[tandoor-tsidp-login]]. |
 | Open WebUI | In progress. See [[add-open-webui-stack]]. |
+| RomM | In progress. See [[add-romm-stack]]. |
 | Karakeep | Native OAuth. See [[karakeep-tsidp-login]]. |
 | Kavita | Native OIDC. See [[kavita-tsidp-login]]. |
 | Wallos | Native OIDC since 4.0. Pin 4.9.6 or later first. See [[wallos-tsidp-login]]. |

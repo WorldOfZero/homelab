@@ -1,0 +1,123 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+# RomM (github.com/rommapp/romm) - a library for the ROMs on Vault, with play in the browser.
+# The game runs on the device of the player, so this stack needs no GPU.
+# Users log in with their Tailscale identity through tsidp. See README.md for the first deploy.
+
+configs:
+  ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:8080"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+
+services:
+  tailscale:
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-romm
+    hostname: romm
+    environment:
+      TS_EXTRA_ARGS: "--advertise-tags=tag:container,tag:games" # Applies only at the first login. For a registered node, set the tags in the admin console
+    labels:
+      homelab.probe.url: https://romm.comet-stork.ts.net/api/heartbeat
+      homelab.probe.app: romm
+    volumes:
+      - /mnt/Fast/Configuration/tailscale/state-romm:/var/lib/tailscale
+
+  db:
+    image: postgres:16-alpine
+    container_name: romm_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: romm
+      POSTGRES_USER: romm
+      POSTGRES_PASSWORD: ${ROMM_DB_PASSWORD:?Set ROMM_DB_PASSWORD in the Portainer stack variables}
+    volumes:
+      - /mnt/Fast/Configuration/romm/postgresql/data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U romm -d romm"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logging-config
+
+  # Daily pg_dump snapshots, with the retention of the image: 7 daily, 4 weekly, 6 monthly
+  backup:
+    image: prodrigestivill/postgres-backup-local:16-alpine
+    container_name: romm_db_backup
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: romm
+      POSTGRES_USER: romm
+      POSTGRES_PASSWORD: ${ROMM_DB_PASSWORD}
+    volumes:
+      - /mnt/Fast/Configuration/romm/postgresql/backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging-config
+
+  application:
+    image: rommapp/romm:5.5.2
+    network_mode: service:tailscale
+    container_name: app-romm
+    user: "1000:1000" # The data and redis folders must be owned by this user
+    environment:
+      TZ: America/Los_Angeles
+      ROMM_BASE_URL: https://romm.comet-stork.ts.net
+      ROMM_AUTH_SECRET_KEY: ${ROMM_AUTH_SECRET_KEY:?Set ROMM_AUTH_SECRET_KEY in the Portainer stack variables}
+      ROMM_SESSION_SECURE_COOKIE: "true"
+      ROMM_DB_DRIVER: postgresql
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_NAME: romm
+      DB_USER: romm
+      DB_PASSWD: ${ROMM_DB_PASSWORD}
+      # Log in with Tailscale through tsidp. The setup wizard is off: admins come from the "groups" claim,
+      # and the tailnet policy gives the group homelab-operators to the operators
+      DISABLE_SETUP_WIZARD: "true"
+      OIDC_ENABLED: "true"
+      OIDC_PROVIDER: Tailscale
+      OIDC_CLIENT_ID: ${ROMM_OIDC_CLIENT_ID:?Set ROMM_OIDC_CLIENT_ID in the Portainer stack variables}
+      OIDC_CLIENT_SECRET: ${ROMM_OIDC_CLIENT_SECRET:?Set ROMM_OIDC_CLIENT_SECRET in the Portainer stack variables}
+      OIDC_REDIRECT_URI: https://romm.comet-stork.ts.net/api/oauth/openid
+      OIDC_SERVER_APPLICATION_URL: https://idp.comet-stork.ts.net
+      OIDC_SERVER_METADATA_URL: https://idp.comet-stork.ts.net/.well-known/openid-configuration
+      OIDC_CLAIM_ROLES: groups
+      OIDC_ROLE_ADMIN: homelab-operators
+      OIDC_ROLE_VIEWER: "*" # Each other person who can reach the node is a user
+      # Names and covers. Hasheous needs no key. It gets the hashes of the files, not the files. The others are optional
+      HASHEOUS_API_ENABLED: "true"
+      IGDB_CLIENT_ID: ${ROMM_IGDB_CLIENT_ID:-}
+      IGDB_CLIENT_SECRET: ${ROMM_IGDB_CLIENT_SECRET:-}
+      STEAMGRIDDB_API_KEY: ${ROMM_STEAMGRIDDB_API_KEY:-}
+      # Scans start only by hand: a scan reads each new file, which wakes the Vault HDDs
+    volumes:
+      - /mnt/Fast/Configuration/romm/data:/romm # Saves, covers, config/config.yml and library/bios
+      - /mnt/Fast/Configuration/romm/redis:/redis-data
+      # Read-only, so RomM cannot delete or rename a ROM. Each folder in it is a platform
+      - /mnt/Vault/Media/Games:/romm/library/roms:ro
+    depends_on:
+      tailscale:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    restart: always
+    logging: *logging-config
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local

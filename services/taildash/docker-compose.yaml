@@ -175,6 +175,8 @@ configs:
           category: Media
         gamescores:
           category: Games
+        romm:
+          category: Games
         paste:
           category: Tools
         go:

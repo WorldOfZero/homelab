@@ -26,7 +26,7 @@ referencing a new variable, or stops referencing one.
 
 | Variable | Used by | Secret? | Where |
 |---|---|---|---|
-| `TS_AUTHKEY` | The shared sidecar (`services/_shared/tailscale.yaml`), so every stack that extends it: `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `grafana`, `homepage`, `immich`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `ollama`, `open-webui`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos`. Also `golink`, `taildash` and `tclip`, which join the tailnet without a sidecar | Yes | Portainer (shared, if supported) |
+| `TS_AUTHKEY` | The shared sidecar (`services/_shared/tailscale.yaml`), so every stack that extends it: `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `grafana`, `homepage`, `immich`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `ollama`, `open-webui`, `romm`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos`. Also `golink`, `taildash` and `tclip`, which join the tailnet without a sidecar | Yes | Portainer (shared, if supported) |
 | `TAILSCALE_AUTH_TOKEN` | `tailscale` (the main tailnet node) — same purpose as `TS_AUTHKEY` above, different name; see Improvements.md §8 | Yes | Portainer (shared, if supported) |
 | `TS_CERT_DOMAIN` | Every sidecar's `ts-serve` config (`services/*/docker-compose.yaml`, the `configs:` block) | No | Auto (not user-set) — supplied by Tailscale itself; the `$$` escaping in those files is deliberate, don't "fix" it into a Portainer variable |
 
@@ -82,7 +82,7 @@ never meaningfully be anything else. One less thing to configure.
 
 ## Postgres backups
 
-All self-hosted postgres instances (`tandoor`, `airtrail`, `movie-night`) now have a `backup` sidecar
+All self-hosted postgres instances (`tandoor`, `airtrail`, `movie-night`, `romm`) now have a `backup` sidecar
 (`prodrigestivill/postgres-backup-local`) doing daily `pg_dump` snapshots into a `backups/`
 subdirectory next to each database's data directory, with 7 daily / 4 weekly / 6 monthly
 retention (the image's own defaults). See Improvements.md §14.
@@ -155,6 +155,17 @@ Optional. Without these, the last.fm panels stay empty, and the rest of the stac
 | `OPEN_WEBUI_SECRET_KEY` | `open-webui` — signs the login sessions. Generate it with `openssl rand -hex 32`. | Yes | Portainer (secret) |
 | `OPEN_WEBUI_OIDC_CLIENT_ID` | `open-webui` — the tsidp client | No | Portainer |
 | `OPEN_WEBUI_OIDC_CLIENT_SECRET` | `open-webui` — the tsidp client | Yes | Portainer (secret) |
+
+## RomM
+
+| Variable | Used by | Secret? | Where |
+|---|---|---|---|
+| `ROMM_AUTH_SECRET_KEY` | `romm` — signs the login sessions. Generate it with `openssl rand -hex 32`. | Yes | Portainer (secret) |
+| `ROMM_DB_PASSWORD` | `romm` (`application`, `db`, `backup`). Letters and digits only. | Yes | Portainer (secret) |
+| `ROMM_OIDC_CLIENT_ID` | `romm` — the tsidp client | No | Portainer |
+| `ROMM_OIDC_CLIENT_SECRET` | `romm` — the tsidp client | Yes | Portainer (secret) |
+| `ROMM_IGDB_CLIENT_ID`, `ROMM_IGDB_CLIENT_SECRET` | `romm` — optional, for game data from IGDB | Yes | Portainer (secret) |
+| `ROMM_STEAMGRIDDB_API_KEY` | `romm` — optional, for covers from SteamGridDB | Yes | Portainer (secret) |
 
 ## Movie Night
 
