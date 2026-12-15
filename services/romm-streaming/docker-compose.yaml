@@ -1,0 +1,51 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+# Emulators for RomM (github.com/romm-streaming/romm-broker), for the consoles that a browser cannot
+# play. A game runs here on the GPU, and RomM shows the video. One game runs at a time.
+# It has no tailnet node: the sidecar of services/romm serves it at https://romm.comet-stork.ts.net/streaming/.
+# Deploy services/romm first, because it makes the network. See README.md.
+
+services:
+  webstation:
+    image: ghcr.io/romm-streaming/romm-webstation:v0.18.0
+    container_name: app-romm-streaming
+    environment:
+      TZ: America/Los_Angeles
+      PUID: "1000"
+      PGID: "1000"
+      SUBFOLDER: /streaming/ # The same path as in the ts-serve config of services/romm
+      BROKER_SECRET: ${ROMM_BROKER_SECRET:?Set ROMM_BROKER_SECRET in the Portainer stack variables}
+      BROKER_FRAME_ANCESTORS: "'self'" # Only RomM can show the stream in a frame
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,graphics,utility
+    volumes:
+      - /mnt/Fast/Configuration/romm-streaming:/config # Emulator settings, BIOS files and saves
+      - /mnt/Vault/Media/Games:/romm/library/roms:ro # The same path as in services/romm
+    devices:
+      - /dev/nvidia-modeset:/dev/nvidia-modeset # Without this, the picture stays black
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    shm_size: 1gb
+    mem_limit: 8g
+    networks:
+      romm-streaming:
+        aliases: [webstation]
+    restart: unless-stopped
+    logging: *logging-config
+
+networks:
+  # An emulator session can give a shell, so this is the only network of the container. It is internal:
+  # there is no internet access, and the only other container on it is the sidecar of RomM.
+  romm-streaming:
+    external: true # services/romm makes it

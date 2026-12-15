@@ -26,7 +26,9 @@ configs:
       {"TCP":{"443":{"HTTPS":true}},
       "Web":{"$${TS_CERT_DOMAIN}:443":
           {"Handlers":{"/":
-          {"Proxy":"http://127.0.0.1:8080"}}}},
+          {"Proxy":"http://127.0.0.1:8080"},
+          "/streaming/":
+          {"Proxy":"http://webstation:3000/streaming/"}}}},
       "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
 
 services:
@@ -36,6 +38,8 @@ services:
       service: tailscale
     container_name: tailscale-romm
     hostname: romm
+    networks:
+      - romm-streaming # Adds to the networks of the shared file
     labels:
       homelab.probe.url: https://romm.comet-stork.ts.net/api/heartbeat
       homelab.probe.app: romm
@@ -106,6 +110,8 @@ services:
       IGDB_CLIENT_ID: ${ROMM_IGDB_CLIENT_ID:-}
       IGDB_CLIENT_SECRET: ${ROMM_IGDB_CLIENT_SECRET:-}
       STEAMGRIDDB_API_KEY: ${ROMM_STEAMGRIDDB_API_KEY:-}
+      # The emulators of services/romm-streaming. They also need a section in config.yml, see its README
+      STREAMING_BROKER_SECRET: ${ROMM_BROKER_SECRET:-}
       # Scans start only by hand: a scan reads each new file, which wakes the Vault HDDs
     volumes:
       - /mnt/Fast/Configuration/romm/data:/romm # Saves, covers, config/config.yml and library/bios
@@ -150,5 +156,8 @@ services:
     logging: *logging-config
 
 networks:
+  romm-streaming:
+    name: romm-streaming
+    internal: true # For the emulators of services/romm-streaming, with no internet access
   tailnet-local:
     external: true # Create once on the host: docker network create tailnet-local

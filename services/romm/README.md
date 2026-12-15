@@ -2,7 +2,7 @@
 
 [RomM](https://github.com/rommapp/romm) is a library for the ROMs in `/mnt/Vault/Media/Games`, with covers, saves and play in the browser. It runs at `https://romm.comet-stork.ts.net`.
 
-A game runs on the device of the player, not on minerva. Thus RomM does not use the GPU. The browser can play older consoles. For the newer ones, download the game, or use a client app such as Argosy (Android) or the Playnite plugin.
+A game runs on the device of the player, not on minerva. Thus RomM does not use the GPU. The browser can play older consoles. For GameCube, Wii, PS2 and Xbox, see `services/romm-streaming`, which runs the game on minerva. You can also download the game, or use a client app such as Argosy (Android) or the Playnite plugin.
 
 ## First deploy
 

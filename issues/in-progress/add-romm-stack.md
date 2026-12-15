@@ -35,17 +35,19 @@ Run [RomM](https://github.com/rommapp/romm) as the stack `services/romm`, with t
 - [ ] A scan finds the platforms in `/mnt/Vault/Media/Games`.
 - [ ] A game plays in the browser, and its save stays after the container is recreated.
 - [ ] A second admin with a password exists, as a way in when tsidp is down.
+- [ ] A GameCube game plays through `romm-streaming`, if the driver on minerva is 580 or newer.
 - [ ] The `romm` probe succeeds in Prometheus.
 - [ ] Taildash shows the tile in the Games category.
 
 ## Out of scope
 
-- Streams of games from minerva, with Wolf or Sunshine. This needs a decision about the GPU first.
+- Streams of PC games, with Wolf or Sunshine. `services/romm-streaming` streams console games.
 
 ## Notes
 
 - 2026-12-14, from the human: stream ROMs from different game platforms, and console games from itch.io. Add RomM for now.
 - 2026-12-14: Tested with the real image and a mock of tsidp. The roles, a scan, a download and the read-only library work. Play in the browser is not tested.
+- 2026-12-14, from the human: add the streaming add-on of RomM. The stack `services/romm-streaming` is separate, so a problem with the GPU does not stop RomM. Tested with RomM and the broker from source: the path through the sidecar, the secret, the platforms and the isolation. The emulators and the GPU are not tested. The last known driver on minerva is 550 (2026-10-11), and the container needs 580.
 
 ## Resolution
 

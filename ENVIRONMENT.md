@@ -164,6 +164,7 @@ Optional. Without these, the last.fm panels stay empty, and the rest of the stac
 | `ROMM_DB_PASSWORD` | `romm` (`application`, `db`, `backup`). Letters and digits only. | Yes | Portainer (secret) |
 | `ROMM_OIDC_CLIENT_ID` | `romm` — the tsidp client | No | Portainer |
 | `ROMM_OIDC_CLIENT_SECRET` | `romm` — the tsidp client | Yes | Portainer (secret) |
+| `ROMM_BROKER_SECRET` | `romm` and `romm-streaming` — the same value in both. It gives access to a shell in the emulator container. Generate it with `openssl rand -hex 32`. | Yes | Portainer (secret) |
 | `ROMM_IGDB_CLIENT_ID`, `ROMM_IGDB_CLIENT_SECRET` | `romm` — optional, for game data from IGDB | Yes | Portainer (secret) |
 | `ROMM_STEAMGRIDDB_API_KEY` | `romm` — optional, for covers from SteamGridDB | Yes | Portainer (secret) |
 
