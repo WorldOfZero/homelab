@@ -25,8 +25,6 @@ services:
       service: tailscale
     container_name: tailscale-open-webui
     hostname: chat
-    environment:
-      TS_EXTRA_ARGS: "--advertise-tags=tag:container,tag:tools" # Applies only at the first login. For a registered node, set the tags in the admin console
     labels:
       homelab.probe.url: https://chat.comet-stork.ts.net/health
       homelab.probe.app: open-webui

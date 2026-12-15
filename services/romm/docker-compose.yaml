@@ -26,8 +26,6 @@ services:
       service: tailscale
     container_name: tailscale-romm
     hostname: romm
-    environment:
-      TS_EXTRA_ARGS: "--advertise-tags=tag:container,tag:games" # Applies only at the first login. For a registered node, set the tags in the admin console
     labels:
       homelab.probe.url: https://romm.comet-stork.ts.net/api/heartbeat
       homelab.probe.app: romm

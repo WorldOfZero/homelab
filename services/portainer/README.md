@@ -75,10 +75,15 @@ The `ts-serve` configs do not have the label. A change to one recreates nothing,
    $env.PORTAINER_TOKEN = "<token>"
    nu scripts/portainer-sync.nu plan              # each stack: in Portainer, Git updates, missing variables
    nu scripts/portainer-sync.nu config edit immich  # edit the values of this stack in your editor
-   nu scripts/portainer-sync.nu create immich     # shows the stack and asks before it creates it
+   nu scripts/portainer-sync.nu create immich     # shows the stack, asks before it creates it, and waits until it runs
+   nu scripts/portainer-sync.nu redeploy immich   # pulls and deploys an existing stack, and waits until it runs
    ```
 
-The script finds an existing stack by its compose file path, so the stack names in Portainer do not have to match. It does not change existing stacks. `plan` checks the variables of an existing stack against what Portainer has, and of a new stack against the values file. A variable counts as missing when the compose file uses it with no default, as `${X}`, `${X:?...}` or `$X`.
+   A new node can need your approval in Tailscale. `create` and `redeploy` then show the name of the node and a link to the admin console. Approve the node there, and the script continues. If Compose stopped before the approval (after about 3 minutes), the script deploys the stack again.
+
+   You can stop the wait with Ctrl-C, because Portainer continues the deploy. If you approve the node later, run `redeploy` to start the rest of the stack.
+
+The script finds an existing stack by its compose file path, so the stack names in Portainer do not have to match. Only `redeploy` changes an existing stack, and it keeps the variables that Portainer has. `plan` checks the variables of an existing stack against what Portainer has, and of a new stack against the values file. A variable counts as missing when the compose file uses it with no default, as `${X}`, `${X:?...}` or `$X`.
 
 The values file holds secrets in plain text. Keep it out of the repo and readable only by you.
 

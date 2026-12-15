@@ -18,7 +18,8 @@
 # Usage:
 #   nu scripts/portainer-sync.nu plan              # what exists, what is missing
 #   nu scripts/portainer-sync.nu config edit immich  # edit the values of one stack in $VISUAL or $EDITOR
-#   nu scripts/portainer-sync.nu create immich     # create one stack (asks first)
+#   nu scripts/portainer-sync.nu create immich     # create one stack (asks first), and wait until it runs
+#   nu scripts/portainer-sync.nu redeploy immich   # pull and deploy an existing stack, and wait until it runs
 
 const REPO_URL = "https://github.com/WorldOfZero/homelab"
 const REPO_REF = "refs/heads/main"
@@ -47,6 +48,8 @@ def api [method: string, path: string, body?: any] {
     match $method {
         "GET" => (http get --headers $headers $"($url)/api($path)")
         "POST" => (http post --headers $headers --content-type application/json $"($url)/api($path)" ($body | to json))
+        "PUT" => (http put --headers $headers --content-type application/json $"($url)/api($path)" ($body | to json))
+        "GET-RAW" => (http get --raw --headers $headers $"($url)/api($path)")
     }
 }
 
@@ -72,6 +75,84 @@ def endpoint-id [] {
         error make {msg: $"Expected one Portainer environment, found ($endpoints | length). Set PORTAINER_ENDPOINT_ID."}
     }
     $env.PORTAINER_ENDPOINT_ID? | default ($endpoints | first | get Id) | into int
+}
+
+# The containers of a stack. `approval` is true when the container waits for someone to approve its node
+# in the Tailscale admin console, and `node` tells which node.
+def stack-containers [stack: record] {
+    let docker = $"/endpoints/($stack.EndpointId)/docker/containers"
+    let filters = ({label: [$"com.docker.compose.project=($stack.Name)"]} | to json --raw | url encode --all)
+    api GET $"($docker)/json?all=1&filters=($filters)" | each {|c|
+        let health = ($c.Status | parse --regex '\((?:health: )?(?<health>healthy|unhealthy|starting)\)' | get --optional 0.health | default "")
+        # The sidecar and the tsnet apps write their state to the log. The last state counts.
+        let approval = if $c.State != "running" or $health == "healthy" { false } else {
+            api GET-RAW $"($docker)/($c.Id)/logs?stdout=1&stderr=1&tail=200"
+            | into binary | decode windows-1252 | lines  # the log stream has binary frame headers
+            | where {|l| $l =~ 'machine authorization required|ipn state \w+ -> \w+|AuthLoop: state is' }
+            | prepend "" | last | $in =~ 'machine authorization required|NeedsMachineAuth'
+        }
+        let name = ($c.Names.0 | str trim --left --char "/")
+        # A sidecar has its node name as the host name. Without one, Docker uses the start of the container ID.
+        let host = (if $approval { api GET $"($docker)/($c.Id)/json" | get Config.Hostname } else { "" })
+        let node = (if ($host | is-empty) or ($c.Id | str starts-with $host) { $"of ($name)" } else { $"`($host)`" })
+        {node: $node, approval: $approval}
+    }
+}
+
+# Wait until a stack runs, and tell what it waits for.
+#
+# An app starts only when its Tailscale sidecar is healthy, and the sidecar is healthy only after someone
+# approves the node. Compose stops after about 3 minutes, so a late approval needs a second deploy. This
+# does that deploy.
+def wait-for-stack [id: int] {
+    let started = (date now)
+    mut told = []
+    mut approvals = false
+    mut redeployed = false
+    mut minute = 0
+    loop {
+        let stack = (api GET $"/stacks/($id)")
+        let containers = (stack-containers $stack)
+        let waiting = ($containers | where approval | get node)
+        for node in ($waiting | where {|n| $n not-in $told }) {
+            print $"(ansi yellow)Approve the Tailscale node ($node):(ansi reset) https://login.tailscale.com/admin/machines"
+            $told = ($told | append $node)
+            $approvals = true
+        }
+
+        # 1: active, 2: stopped, 3: deploying, 4: error
+        if $stack.Status == 1 {
+            if ($waiting | is-empty) {
+                print $"(ansi green)($stack.Name) runs.(ansi reset)"
+            } else {
+                print $"($stack.Name) runs, and it joins the tailnet after you approve the node."
+            }
+            return
+        }
+        if $stack.Status == 2 { print $"($stack.Name) is stopped in Portainer."; return }
+        if $stack.Status == 4 and ($waiting | is-empty) {
+            if $approvals and not $redeployed {
+                print "The node is approved. Deploying again, to start the rest of the stack."
+                $redeployed = true
+                api PUT $"/stacks/($id)/git/redeploy?endpointId=($stack.EndpointId)" {} | ignore
+            } else {
+                let reason = ($stack.DeploymentStatus? | default [] | get --optional Message | compact --empty | prepend "no reason given" | last)
+                error make {msg: $"Portainer cannot deploy ($stack.Name): ($reason)"}
+            }
+        }
+
+        let elapsed = ((date now) - $started)
+        if $elapsed > 30min {
+            print $"Stopped the wait after 30 minutes. Continue with: nu scripts/portainer-sync.nu redeploy <stack>"
+            return
+        }
+        let now = ($elapsed // 1min)
+        if $now > $minute {
+            $minute = $now
+            print (if ($waiting | is-empty) { $"Still deploying, ($now) min." } else { $"Still waiting for the approval of the node ($waiting | str join ', '), ($now) min." })
+        }
+        sleep 5sec
+    }
 }
 
 # Values for the variables of one stack: its own section first, then `shared`.
@@ -184,7 +265,7 @@ def edit-values [editor: string, tmp: string, initial: string] {
 }
 
 def main [] {
-    print "Usage: nu scripts/portainer-sync.nu plan | config edit <stack> | create <stack>"
+    print "Usage: nu scripts/portainer-sync.nu plan | config edit <stack> | create <stack> | redeploy <stack>"
 }
 
 # Show each stack: in Portainer or not (with its ID), with Git updates or not, and the required variables it lacks.
@@ -306,5 +387,26 @@ def "main create" [
     if not $yes and (input "Create it? [y/N] " | str lowercase) != "y" { return }
 
     let created = (api POST $"/stacks/create/standalone/repository?endpointId=(endpoint-id)" $body)
-    print $"Created stack ($created.Id)."
+    print $"Created stack ($created.Id). You can stop this wait with Ctrl-C: Portainer continues the deploy."
+    wait-for-stack $created.Id
+}
+
+# Pull and deploy an existing stack from Git, and wait until it runs. The variables in Portainer stay the same.
+# Use it also to continue after an approval in Tailscale.
+def "main redeploy" [
+    stack: string   # the folder under services/, for example immich or arr/radarr
+] {
+    let compose = (compose-files | where stack == $stack | get --optional 0)
+    if $compose == null { error make {msg: $"No services/($stack)/docker-compose.yaml."} }
+    let found = (api GET "/stacks" | where {|s| ($s.GitConfig?.ConfigFilePath? | default "") == $compose.compose } | get --optional 0)
+    if $found == null { error make {msg: $"Portainer has no stack for ($compose.compose). Use create."} }
+
+    if $found.Status == 3 {
+        print $"Portainer deploys ($found.Name) now."
+    } else {
+        # Without Env in the body, Portainer keeps the variables of the stack.
+        api PUT $"/stacks/($found.Id)/git/redeploy?endpointId=($found.EndpointId)" {} | ignore
+        print $"Deploying ($found.Name)."
+    }
+    wait-for-stack $found.Id
 }
