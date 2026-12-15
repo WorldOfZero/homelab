@@ -82,9 +82,8 @@ services:
       DB_NAME: romm
       DB_USER: romm
       DB_PASSWD: ${ROMM_DB_PASSWORD}
-      # Log in with Tailscale through tsidp. The setup wizard is off: admins come from the "groups" claim,
-      # and the tailnet policy gives the group homelab-operators to the operators
-      DISABLE_SETUP_WIZARD: "true"
+      # Log in with Tailscale through tsidp. Each new login is a user, and an admin sets the roles in the UI.
+      # Do not set OIDC_CLAIM_ROLES: RomM also asks for the claim as a scope, and tsidp refuses the login
       OIDC_ENABLED: "true"
       OIDC_PROVIDER: Tailscale
       OIDC_CLIENT_ID: ${ROMM_OIDC_CLIENT_ID:?Set ROMM_OIDC_CLIENT_ID in the Portainer stack variables}
@@ -92,9 +91,6 @@ services:
       OIDC_REDIRECT_URI: https://romm.comet-stork.ts.net/api/oauth/openid
       OIDC_SERVER_APPLICATION_URL: https://idp.comet-stork.ts.net
       OIDC_SERVER_METADATA_URL: https://idp.comet-stork.ts.net/.well-known/openid-configuration
-      OIDC_CLAIM_ROLES: groups
-      OIDC_ROLE_ADMIN: homelab-operators
-      OIDC_ROLE_VIEWER: "*" # Each other person who can reach the node is a user
       # Names and covers. Hasheous needs no key. It gets the hashes of the files, not the files. The others are optional
       HASHEOUS_API_ENABLED: "true"
       IGDB_CLIENT_ID: ${ROMM_IGDB_CLIENT_ID:-}

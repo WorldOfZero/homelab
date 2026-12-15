@@ -6,7 +6,7 @@ A game runs on the device of the player, not on minerva. Thus RomM does not use 
 
 ## First deploy
 
-1. Merge the tailnet policy that has `tag:games` (homelab-private). It also gives the group `homelab-operators` to operators through tsidp, and RomM makes those users admins.
+1. Merge the tailnet policy that has `tag:games` (homelab-private).
 2. In the TrueNAS UI, create these datasets or folders. Do not create them with `zfs create`.
    - `/mnt/Fast/Configuration/romm/data`, with the folders `library/roms` and `library/bios` in it. Owner `1000:1000`, also for the folders in it.
    - `/mnt/Fast/Configuration/romm/redis`. Owner `1000:1000`.
@@ -19,7 +19,8 @@ A game runs on the device of the player, not on minerva. Thus RomM does not use 
    - `ROMM_AUTH_SECRET_KEY` and `ROMM_DB_PASSWORD`, each from its own `openssl rand -hex 32`.
    - Optional, for more covers and descriptions: `ROMM_IGDB_CLIENT_ID`, `ROMM_IGDB_CLIENT_SECRET` and `ROMM_STEAMGRIDDB_API_KEY`.
 6. Create the stack: `nu scripts/portainer-sync.nu create romm`.
-7. Log in immediately with Tailscale, as an operator. **Until the first admin exists, each person who can reach RomM can make an admin account through its API.**
+7. Open RomM immediately and complete the setup wizard. It makes the first admin, with a password. Use an email address that is not your Tailscale one, because RomM does not connect a tsidp login to an account that has a password. Do not select new platforms, because the games are read-only. **Until the first admin exists, each person who can reach RomM can make an admin account.**
+   Then log out, and log in with Tailscale. That account is a user. Log in as the admin again, and change its role to admin in the user settings.
 8. Start a scan in the RomM UI.
 9. Make sure that the `romm` node has `tag:container` and `tag:games` in the admin console. Without them, taildash does not show it.
 
@@ -37,7 +38,7 @@ Some consoles need a BIOS. Put it in `/mnt/Fast/Configuration/romm/data/library/
 
 ## Log in when tsidp is down
 
-RomM does not connect a tsidp login to an account that has a password. To keep a way in, make a second admin in the RomM UI, with a password and a different email address.
+Log in with the password of the admin from the setup wizard.
 
 ## Backups
 

@@ -31,7 +31,7 @@ Run [RomM](https://github.com/rommapp/romm) as the stack `services/romm`, with t
 ## Acceptance criteria
 
 - [ ] The `romm` node joins the tailnet with `tag:container` and `tag:games`.
-- [ ] An operator logs in through tsidp and is an admin.
+- [ ] A user logs in through tsidp, and the admin from the setup wizard can make that user an admin.
 - [ ] A scan finds the platforms in `/mnt/Vault/Media/Games`.
 - [ ] A game plays in the browser, and its save stays after the container is recreated.
 - [ ] A second admin with a password exists, as a way in when tsidp is down.
