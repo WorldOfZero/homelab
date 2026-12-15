@@ -1,0 +1,70 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+# Open WebUI (github.com/open-webui/open-webui) - a chat page for the models of the ollama stack.
+# Members log in with their Tailscale identity through tsidp. See README.md for the first deploy.
+
+configs:
+  ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:8080"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+
+services:
+  tailscale:
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-open-webui
+    hostname: chat
+    environment:
+      TS_EXTRA_ARGS: "--advertise-tags=tag:container,tag:tools" # Applies only at the first login. For a registered node, set the tags in the admin console
+    labels:
+      homelab.probe.url: https://chat.comet-stork.ts.net/health
+      homelab.probe.app: open-webui
+    volumes:
+      - /mnt/Fast/Configuration/tailscale/state-open-webui:/var/lib/tailscale
+
+  application:
+    image: ghcr.io/open-webui/open-webui:v0.14.0
+    network_mode: service:tailscale
+    container_name: app-open-webui
+    environment:
+      TZ: America/Los_Angeles
+      WEBUI_URL: https://chat.comet-stork.ts.net
+      WEBUI_SECRET_KEY: ${OPEN_WEBUI_SECRET_KEY:?Set OPEN_WEBUI_SECRET_KEY in the Portainer stack variables}
+      WEBUI_SESSION_COOKIE_SECURE: "true"
+      # The Ollama sidecar on tailnet-local, so this needs no rule in the tailnet policy
+      OLLAMA_BASE_URL: http://tailscale-ollama:11434
+      ENABLE_OPENAI_API: "false" # Only the local models
+      # Without this, only admins see a model until an admin shares it
+      BYPASS_MODEL_ACCESS_CONTROL: "true"
+      # Log in with Tailscale through tsidp. The login form stays as a way in when tsidp is down
+      ENABLE_OAUTH_SIGNUP: "true"
+      OAUTH_PROVIDER_NAME: Tailscale
+      OPENID_PROVIDER_URL: https://idp.comet-stork.ts.net/.well-known/openid-configuration
+      OPENID_REDIRECT_URI: https://chat.comet-stork.ts.net/oauth/oidc/login/callback
+      OAUTH_CLIENT_ID: ${OPEN_WEBUI_OIDC_CLIENT_ID:?Set OPEN_WEBUI_OIDC_CLIENT_ID in the Portainer stack variables}
+      OAUTH_CLIENT_SECRET: ${OPEN_WEBUI_OIDC_CLIENT_SECRET:?Set OPEN_WEBUI_OIDC_CLIENT_SECRET in the Portainer stack variables}
+      OAUTH_CODE_CHALLENGE_METHOD: S256
+      DEFAULT_USER_ROLE: user # The default is "pending", which makes an admin approve each member
+      ENABLE_SIGNUP: "false" # No password accounts. Login through tsidp still makes an account
+    volumes:
+      - /mnt/Fast/Configuration/open-webui:/app/backend/data # webui.db, uploads and the model cache
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    restart: always
+    logging: *logging-config
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local

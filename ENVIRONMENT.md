@@ -26,7 +26,7 @@ referencing a new variable, or stops referencing one.
 
 | Variable | Used by | Secret? | Where |
 |---|---|---|---|
-| `TS_AUTHKEY` | The shared sidecar (`services/_shared/tailscale.yaml`), so every stack that extends it: `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `grafana`, `homepage`, `immich`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `ollama`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos`. Also `taildash` and `tclip`, which join the tailnet without a sidecar | Yes | Portainer (shared, if supported) |
+| `TS_AUTHKEY` | The shared sidecar (`services/_shared/tailscale.yaml`), so every stack that extends it: `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `grafana`, `homepage`, `immich`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `ollama`, `open-webui`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos`. Also `golink`, `taildash` and `tclip`, which join the tailnet without a sidecar | Yes | Portainer (shared, if supported) |
 | `TAILSCALE_AUTH_TOKEN` | `tailscale` (the main tailnet node) — same purpose as `TS_AUTHKEY` above, different name; see Improvements.md §8 | Yes | Portainer (shared, if supported) |
 | `TS_CERT_DOMAIN` | Every sidecar's `ts-serve` config (`services/*/docker-compose.yaml`, the `configs:` block) | No | Auto (not user-set) — supplied by Tailscale itself; the `$$` escaping in those files is deliberate, don't "fix" it into a Portainer variable |
 
@@ -147,6 +147,14 @@ Optional. Without these, the last.fm panels stay empty, and the rest of the stac
 | Variable | Used by | Secret? | Where |
 |---|---|---|---|
 | `TANDOOR_SOCIALACCOUNT_PROVIDERS` | `tandoor` — the tsidp client, as JSON on one line. It contains the client secret. | Yes | Portainer (secret) |
+
+## Open WebUI
+
+| Variable | Used by | Secret? | Where |
+|---|---|---|---|
+| `OPEN_WEBUI_SECRET_KEY` | `open-webui` — signs the login sessions. Generate it with `openssl rand -hex 32`. | Yes | Portainer (secret) |
+| `OPEN_WEBUI_OIDC_CLIENT_ID` | `open-webui` — the tsidp client | No | Portainer |
+| `OPEN_WEBUI_OIDC_CLIENT_SECRET` | `open-webui` — the tsidp client | Yes | Portainer (secret) |
 
 ## Movie Night
 

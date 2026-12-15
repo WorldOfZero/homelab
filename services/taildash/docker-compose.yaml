@@ -175,6 +175,12 @@ configs:
           category: Media
         gamescores:
           category: Games
+        paste:
+          category: Tools
+        go:
+          category: Tools
+        chat:
+          category: Tools
         idp:
           hide: true # The tsidp login node. It has no page of its own
         tsidp:

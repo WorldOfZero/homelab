@@ -11,7 +11,7 @@ Each person who can reach the node can list and read all pastes. Do not paste se
 3. Make sure that `TS_AUTHKEY` is in the values file of `scripts/portainer-sync.nu`. The key must not be ephemeral, because an ephemeral node goes away when the container stops.
 4. Create the stack: `nu scripts/portainer-sync.nu create tclip`.
 5. Make sure that the tailnet policy lets people, and the Grafana node for its probe, reach the `paste` node on tcp:443.
-6. Make sure that the `paste` node has `tag:container`, or taildash does not show it. tclip cannot ask for a tag itself. The node gets the tags of its auth key. If the key does not have the tag, add it in the admin console: Machines, then `paste`, then Edit ACL tags.
+6. Make sure that the `paste` node has `tag:container` and `tag:tools`, or taildash does not show it. Taildash finds nodes by `tag:container`, and the tailnet policy shows the tiles of `tag:tools` to every member. tclip cannot ask for a tag itself. The node gets the tags of its auth key. If the key does not have both tags, add them in the admin console: Machines, then `paste`, then Edit ACL tags.
 7. Make sure that the tailnet policy lets `tag:dashboard` reach the `paste` node on tcp:443.
 
 Prometheus finds the probe from the labels in `docker-compose.yaml`, so Grafana needs no change.
