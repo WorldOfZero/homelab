@@ -66,12 +66,15 @@ The `ts-serve` configs do not have the label. A change to one recreates nothing,
        RADARR_APIKEY: ...
    ```
 
+   To edit the values of one stack, use `config edit`. It opens `$VISUAL`, `$EDITOR` or `vi` with only the section of that stack, and adds a line for each required variable that has no value. It needs no Portainer token. A graphical editor must wait until you close the file, for example `EDITOR="code --wait"`.
+
 3. Run it with Nushell:
 
    ```nu
    $env.PORTAINER_URL = "https://<portainer address>"
    $env.PORTAINER_TOKEN = "<token>"
    nu scripts/portainer-sync.nu plan              # each stack: in Portainer, Git updates, missing variables
+   nu scripts/portainer-sync.nu config edit immich  # edit the values of this stack in your editor
    nu scripts/portainer-sync.nu create immich     # shows the stack and asks before it creates it
    ```
 
