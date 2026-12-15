@@ -72,7 +72,7 @@ services:
     logging: *logging-config
 
   application: # Managing requests
-    image: johly/airtrail:v3.11.1
+    image: johly/airtrail:v3.15.1
     init: true
     network_mode: service:tailscale
     container_name: app-airtrail
@@ -80,6 +80,7 @@ services:
       - PUID=1000
       - PGID=1000
       - TZ=America/Los_Angeles
+      - ORIGIN=https://flights.comet-stork.ts.net # The exact address of the page. AirTrail refuses a login from any other one
       - DB_URL=${DB_URL}
       - DB_PASSWORD=${DB_PASSWORD}
       - DB_DATABASE_NAME=${DB_DATABASE_NAME}
