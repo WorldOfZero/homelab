@@ -17,7 +17,7 @@ services:
     volumes:
       - /mnt/Fast/Configuration/tailscale/state-wallos:/var/lib/tailscale
   application:
-    image: bellamy/wallos:6.1.1 # Pinned: an untagged image pulls a new major version on any commit
+    image: bellamy/wallos:6.2.0 # Pinned: an untagged image pulls a new major version on any commit
     network_mode: service:tailscale
     container_name: app-wallos
     environment:
