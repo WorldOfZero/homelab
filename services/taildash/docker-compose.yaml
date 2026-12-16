@@ -177,6 +177,10 @@ configs:
           category: Games
         romm:
           category: Games
+        flights:
+          category: Travel
+        trips:
+          category: Travel
         paste:
           category: Tools
         go:

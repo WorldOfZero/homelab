@@ -1,0 +1,278 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+# AdventureLog (github.com/seanmorley15/AdventureLog) - trips, places and a travel map.
+# Users log in with their Tailscale identity through tsidp, which an admin sets up in the app.
+# The sync container copies flights from AirTrail. See README.md for the first deploy.
+
+configs:
+  ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:80"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+  airtrail-sync:
+    content: &airtrail-sync |
+      """Copy flights from AirTrail to AdventureLog. One way: AirTrail is the source."""
+      import json, os, time, urllib.error, urllib.request
+      from datetime import datetime
+
+      AIRTRAIL = os.environ["AIRTRAIL_URL"].rstrip("/")
+      ADVENTURELOG = os.environ["ADVENTURELOG_URL"].rstrip("/")
+      # The link of a synced flight ends in #airtrail-<id>. This is how the sync finds it again.
+      LINK = os.environ["AIRTRAIL_PUBLIC_URL"].rstrip("/") + "/flights#airtrail-"
+      INTERVAL = int(os.environ.get("INTERVAL_SECONDS", "900"))
+
+      def call(method, url, headers, body=None):
+          data = None if body is None else json.dumps(body).encode()
+          request = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json", **headers})
+          try:
+              with urllib.request.urlopen(request, timeout=60) as response:
+                  content = response.read()
+                  return json.loads(content) if content else None
+          except urllib.error.HTTPError as error:
+              raise RuntimeError(f"{method} {url.split('?')[0]}: {error.code} {error.read()[:300].decode(errors='replace')}") from None
+
+      def airtrail_flights(key):
+          flights, cursor = [], ""
+          while True:
+              page = call("GET", f"{AIRTRAIL}/api/v1/flights?scope=mine&limit=100{cursor}", {"Authorization": f"Bearer {key}"})
+              flights += page["data"]
+              following = page["page"]["nextCursor"]
+              if not following:
+                  return flights
+              cursor = f"&cursor={following}"
+
+      def adventurelog_list(path, headers):
+          items, number = [], 1
+          while True:
+              page = call("GET", f"{ADVENTURELOG}/api/{path}?page={number}&page_size=100", headers)
+              if isinstance(page, list):
+                  return page
+              items += page["results"]
+              if not page["next"]:
+                  return items
+              number += 1
+
+      def instant(value):
+          return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp() if value else None
+
+      def wanted(flight):
+          """The fields that the sync owns. It does not copy notes, seats or passengers."""
+          start = flight["departure"] or flight["departureScheduled"]
+          end = flight["arrival"] or flight["arrivalScheduled"]
+          if start and end and instant(end) < instant(start):
+              end = None
+          fields = {
+              "type": "plane",
+              "link": f"{LINK}{flight['id']}",
+              "flight_number": flight["flightNumber"],
+              # AdventureLog shows midnight UTC with no time zone as a day with no time.
+              "date": start or f"{flight['date']}T00:00:00Z",
+              "end_date": end if start else None,
+          }
+          codes = []
+          for side, place, zone, code, point in (("from", "from_location", "start_timezone", "start_code", "origin"),
+                                                 ("to", "to_location", "end_timezone", "end_code", "destination")):
+              airport = flight[side] or {}
+              codes.append(airport.get("iata") or airport.get("icao") or "?")
+              fields[place] = (airport.get("name") or "")[:200] or None
+              fields[code] = airport.get("iata") or airport.get("icao")
+              fields[zone] = airport.get("timezone") if start else None
+              fields[f"{point}_latitude"] = airport.get("latitude")
+              fields[f"{point}_longitude"] = airport.get("longitude")
+          fields["name"] = " ".join(filter(None, [flight["flightNumber"], "→".join(codes)]))
+          return fields
+
+      def same(name, old, new):
+          if name in ("date", "end_date"):
+              return instant(old) == instant(new)
+          if name.endswith(("latitude", "longitude")) and None not in (old, new):
+              return abs(float(old) - float(new)) < 1e-5
+          return (old or None) == (new or None)
+
+      def trip_for(day, trips):
+          """The shortest trip with this day in it."""
+          matches = [t for t in trips if t["start_date"] and t["end_date"] and t["start_date"] <= day <= t["end_date"]]
+          return min(matches, key=lambda t: (datetime.fromisoformat(t["end_date"]) - datetime.fromisoformat(t["start_date"]), t["id"]))["id"] if matches else None
+
+      def has_additions(item):
+          """Something that a person added to the flight in AdventureLog."""
+          return bool(item["description"] or item["images"] or item["attachments"] or item["rating"] or item["price"])
+
+      def sync(airtrail_key, adventurelog_key):
+          headers = {"X-API-Key": adventurelog_key}
+          flights = airtrail_flights(airtrail_key)
+          trips = [c for c in adventurelog_list("collections", headers) if c["type"] == "trip"]
+          existing = {t["link"]: t for t in adventurelog_list("transportations", headers) if (t["link"] or "").startswith(LINK)}
+          count = dict(created=0, updated=0, deleted=0, kept=0, skipped=0)
+          seen = set()
+          for flight in flights:
+              seen.add(f"{LINK}{flight['id']}")
+              if flight["datePrecision"] != "day": # Only the month or the year is known
+                  count["skipped"] += 1
+                  continue
+              fields = wanted(flight)
+              item = existing.get(fields["link"])
+              trip = trip_for(flight["date"], trips)
+              if item is None:
+                  call("POST", f"{ADVENTURELOG}/api/transportations", headers, {**fields, **({"collection": trip} if trip else {})})
+                  count["created"] += 1
+                  continue
+              changes = {name: value for name, value in fields.items() if not same(name, item[name], value)}
+              if changes.keys() & {"date", "end_date"}: # AdventureLog checks them together
+                  changes.update(date=fields["date"], end_date=fields["end_date"])
+              if trip and not item["collection"]: # Do not move a flight that a person put in a trip
+                  changes["collection"] = trip
+              if changes:
+                  call("PATCH", f"{ADVENTURELOG}/api/transportations/{item['id']}", headers, changes)
+                  count["updated"] += 1
+          # No flights at all looks like a problem in AirTrail, so it deletes nothing
+          for link, item in existing.items() if flights else ():
+              if link in seen:
+                  continue
+              if has_additions(item):
+                  count["kept"] += 1
+              else:
+                  call("DELETE", f"{ADVENTURELOG}/api/transportations/{item['id']}", headers)
+                  count["deleted"] += 1
+          return f"{len(flights)} flights, " + ", ".join(f"{n} {what}" for what, n in count.items())
+
+      def main():
+          # One "<AirTrail key>|<AdventureLog key>" for each person, with spaces between them
+          people = [pair.split("|", 1) for pair in os.environ.get("ADVENTURELOG_SYNC_KEYS", "").split()]
+          if not people or any(len(pair) != 2 for pair in people):
+              print("No sync: set ADVENTURELOG_SYNC_KEYS to <AirTrail key>|<AdventureLog key>", flush=True)
+              while True:
+                  time.sleep(3600)
+          last = {}
+          while True:
+              for number, pair in enumerate(people, 1):
+                  try:
+                      result = sync(*pair)
+                  except Exception as error: # One person must not stop the others
+                      result = f"failed: {error}"
+                  if result != last.get(number): # A log line only when something changes
+                      print(f"person {number}: {result}", flush=True)
+                      last[number] = result
+              if os.environ.get("ONCE"):
+                  return
+              time.sleep(INTERVAL)
+
+      if __name__ == "__main__":
+          main()
+
+services:
+  tailscale:
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-adventurelog
+    hostname: trips
+    labels:
+      homelab.probe.url: https://trips.comet-stork.ts.net/health
+      homelab.probe.app: adventurelog
+    volumes:
+      - /mnt/Fast/Configuration/tailscale/state-adventurelog:/var/lib/tailscale
+
+  db:
+    image: postgis/postgis:16-3.5
+    container_name: adventurelog_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: adventurelog
+      POSTGRES_USER: adventurelog
+      POSTGRES_PASSWORD: ${ADVENTURELOG_DB_PASSWORD:?Set ADVENTURELOG_DB_PASSWORD in the Portainer stack variables}
+    volumes:
+      - /mnt/Fast/Configuration/adventurelog/postgresql/data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U adventurelog -d adventurelog"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logging-config
+
+  # Daily pg_dump snapshots, with the retention of the image: 7 daily, 4 weekly, 6 monthly
+  backup:
+    image: prodrigestivill/postgres-backup-local:16-alpine
+    container_name: adventurelog_db_backup
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_DB: adventurelog
+      POSTGRES_USER: adventurelog
+      POSTGRES_PASSWORD: ${ADVENTURELOG_DB_PASSWORD}
+    volumes:
+      - /mnt/Fast/Configuration/adventurelog/postgresql/backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging-config
+
+  application:
+    image: ghcr.io/seanmorley15/adventurelog:v0.14.0
+    network_mode: service:tailscale
+    container_name: app-adventurelog
+    environment:
+      TZ: America/Los_Angeles
+      SITE_URL: https://trips.comet-stork.ts.net
+      SECRET_KEY: ${ADVENTURELOG_SECRET_KEY:?Set ADVENTURELOG_SECRET_KEY in the Portainer stack variables}
+      PGHOST: db
+      POSTGRES_DB: adventurelog
+      POSTGRES_USER: adventurelog
+      POSTGRES_PASSWORD: ${ADVENTURELOG_DB_PASSWORD}
+      # The admin has a password, sets up the tsidp login, and is the way in when tsidp is down
+      DJANGO_ADMIN_USERNAME: admin
+      DJANGO_ADMIN_PASSWORD: ${ADVENTURELOG_ADMIN_PASSWORD:?Set ADVENTURELOG_ADMIN_PASSWORD in the Portainer stack variables}
+      DISABLE_REGISTRATION: "True" # No accounts with a password
+      SOCIALACCOUNT_ALLOW_SIGNUP: "True" # The first tsidp login of a person makes the account
+      ALLOW_PUBLIC_ACCESS: "False"
+    volumes:
+      - /mnt/Fast/Configuration/adventurelog/media:/code/media
+    depends_on:
+      tailscale:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    stop_grace_period: 70s # The image finishes its jobs first
+    restart: unless-stopped
+    logging: *logging-config
+
+  # Copies the flights of each person in ADVENTURELOG_SYNC_KEYS from AirTrail, one way
+  airtrail-sync:
+    image: python:3.13-slim
+    container_name: adventurelog-airtrail-sync
+    network_mode: service:tailscale # Reaches AirTrail through tailnet-local
+    user: "65534:65534"
+    init: true
+    command: ["python", "/sync.py"]
+    labels:
+      config-content: *airtrail-sync # Recreates the container when the script changes
+    environment:
+      AIRTRAIL_URL: http://tailscale-airtrail:3000
+      AIRTRAIL_PUBLIC_URL: https://flights.comet-stork.ts.net
+      ADVENTURELOG_URL: http://127.0.0.1:80
+      INTERVAL_SECONDS: "900"
+      ADVENTURELOG_SYNC_KEYS: ${ADVENTURELOG_SYNC_KEYS:-}
+    configs:
+      - source: airtrail-sync
+        target: /sync.py
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: unless-stopped
+    logging: *logging-config
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local
