@@ -32,7 +32,7 @@ services:
       - /mnt/Fast/Configuration/tailscale/state-ollama:/var/lib/tailscale
 
   application:
-    image: ollama/ollama:0.32.5
+    image: ollama/ollama:0.40.22
     network_mode: service:tailscale
     container_name: app-ollama
     environment:
