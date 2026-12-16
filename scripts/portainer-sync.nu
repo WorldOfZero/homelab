@@ -19,7 +19,7 @@
 #   nu scripts/portainer-sync.nu plan              # what exists, what is missing
 #   nu scripts/portainer-sync.nu config edit immich  # edit the values of one stack in $VISUAL or $EDITOR
 #   nu scripts/portainer-sync.nu create immich     # create one stack (asks first), and wait until it runs
-#   nu scripts/portainer-sync.nu redeploy immich   # pull and deploy an existing stack, and wait until it runs
+#   nu scripts/portainer-sync.nu redeploy immich   # deploy an existing stack with the values file, and wait until it runs
 
 const REPO_URL = "https://github.com/WorldOfZero/homelab"
 const REPO_REF = "refs/heads/main"
@@ -99,6 +99,25 @@ def stack-containers [stack: record] {
     }
 }
 
+# Deploy an existing Git stack again. Portainer before 2.45 replaces the variables, the branch and the prune
+# setting with the values in the request, also when the request has none. Thus send all of them: the variables
+# of the stack in Portainer, with the values of its section in the values file on top.
+def git-redeploy [stack: record] {
+    let folder = (compose-files | where compose == ($stack.GitConfig?.ConfigFilePath? | default "") | get --optional 0)
+    let deployed = ($stack.Env? | default [] | each {|p| {name: $p.name, value: $p.value} })
+    let local = if $folder == null { [] } else { stack-env $folder.stack (compose-variables $folder.file) (load-values) }
+    let names = ($local | get --optional name | default [])
+    let variables = ($deployed | where {|p| $p.name not-in $names } | append $local)
+    let changed = ($local | where {|p| ($deployed | where name == $p.name | get --optional 0.value) != $p.value } | get --optional name | default [])
+    if ($changed | is-not-empty) { print $"New values from (values-file): ($changed | str join ', ')" }
+    let body = {
+        repositoryReferenceName: ($stack.GitConfig?.ReferenceName? | default $REPO_REF)
+        env: $variables
+        prune: ($stack.Option?.Prune? | default false)
+    }
+    api PUT $"/stacks/($stack.Id)/git/redeploy?endpointId=($stack.EndpointId)" $body | ignore
+}
+
 # Wait until a stack runs, and tell what it waits for.
 #
 # An app starts only when its Tailscale sidecar is healthy, and the sidecar is healthy only after someone
@@ -134,7 +153,7 @@ def wait-for-stack [id: int] {
             if $approvals and not $redeployed {
                 print "The node is approved. Deploying again, to start the rest of the stack."
                 $redeployed = true
-                api PUT $"/stacks/($id)/git/redeploy?endpointId=($stack.EndpointId)" {} | ignore
+                git-redeploy $stack
             } else {
                 let reason = ($stack.DeploymentStatus? | default [] | get --optional Message | compact --empty | prepend "no reason given" | last)
                 error make {msg: $"Portainer cannot deploy ($stack.Name): ($reason)"}
@@ -351,7 +370,7 @@ def "main config edit" [
     let have = (stack-env $stack $variables (load-values) | get --optional name | default [])
     let left = ($variables | where required | get name | where {|n| $n not-in $have })
     if ($left | is-not-empty) { print $"Still missing: ($left | str join ', ')" }
-    print "If Portainer has this stack already, change its variables there too. This script does not change existing stacks."
+    print $"If Portainer has this stack already, send the new values with: nu scripts/portainer-sync.nu redeploy ($stack)"
 }
 
 # Create one stack from Git, with automatic updates and its variables from the values file.
@@ -391,7 +410,8 @@ def "main create" [
     wait-for-stack $created.Id
 }
 
-# Pull and deploy an existing stack from Git, and wait until it runs. The variables in Portainer stay the same.
+# Pull and deploy an existing stack from Git, and wait until it runs. The values in the values file replace the
+# variables in Portainer with the same name. The other variables in Portainer stay.
 # Use it also to continue after an approval in Tailscale.
 def "main redeploy" [
     stack: string   # the folder under services/, for example immich or arr/radarr
@@ -404,8 +424,7 @@ def "main redeploy" [
     if $found.Status == 3 {
         print $"Portainer deploys ($found.Name) now."
     } else {
-        # Without Env in the body, Portainer keeps the variables of the stack.
-        api PUT $"/stacks/($found.Id)/git/redeploy?endpointId=($found.EndpointId)" {} | ignore
+        git-redeploy $found
         print $"Deploying ($found.Name)."
     }
     wait-for-stack $found.Id

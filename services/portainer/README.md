@@ -66,7 +66,7 @@ The `ts-serve` configs do not have the label. A change to one recreates nothing,
        RADARR_APIKEY: ...
    ```
 
-   To edit the values of one stack, use `config edit`. It opens `$VISUAL`, `$EDITOR` or `vi` with only the section of that stack, and adds a line for each required variable that has no value. It needs no Portainer token. A graphical editor must wait until you close the file, for example `EDITOR="code --wait"`.
+   To edit the values of one stack, use `config edit`. It opens `$VISUAL`, `$EDITOR` or `vi` with only the section of that stack, and adds a line for each required variable that has no value. It needs no Portainer token. A graphical editor must wait until you close the file, for example `EDITOR="code --wait"`. To send new values to an existing stack, use `redeploy`.
 
 3. Run it with Nushell:
 
@@ -76,10 +76,12 @@ The `ts-serve` configs do not have the label. A change to one recreates nothing,
    nu scripts/portainer-sync.nu plan              # each stack: in Portainer, Git updates, missing variables
    nu scripts/portainer-sync.nu config edit immich  # edit the values of this stack in your editor
    nu scripts/portainer-sync.nu create immich     # shows the stack, asks before it creates it, and waits until it runs
-   nu scripts/portainer-sync.nu redeploy immich   # pulls and deploys an existing stack, and waits until it runs
+   nu scripts/portainer-sync.nu redeploy immich   # deploys an existing stack with the values file, and waits until it runs
    ```
 
    A new node can need your approval in Tailscale. `create` and `redeploy` then show the name of the node and a link to the admin console. Approve the node there, and the script continues. If Compose stopped before the approval (after about 3 minutes), the script deploys the stack again.
+
+   `redeploy` sends all variables of the stack. A value in the values file replaces the value in Portainer, and a variable that only Portainer has stays. Portainer 2.40 deletes all variables of a stack on a deploy that sends none.
 
    You can stop the wait with Ctrl-C, because Portainer continues the deploy. If you approve the node later, run `redeploy` to start the rest of the stack.
 
