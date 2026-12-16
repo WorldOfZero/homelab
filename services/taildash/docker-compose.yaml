@@ -187,6 +187,8 @@ configs:
           category: Tools
         chat:
           category: Tools
+        events:
+          category: Tools
         idp:
           hide: true # The tsidp login node. It has no page of its own
         tsidp:

@@ -1,0 +1,124 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+# Gathio (github.com/lowercasename/gathio) - event pages with RSVPs and comments, without accounts.
+# The person who makes an event gets a secret link to edit it. See README.md for the first deploy.
+
+configs:
+  ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:3000"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+  gathio:
+    content: &gathio-config |
+      [general]
+      domain = "events.comet-stork.ts.net"
+      port = "3000"
+      email = "events@comet-stork.ts.net"
+      site_name = "Events"
+      is_federated = false
+      delete_after_days = 0 # Keep past events
+      email_logo_url = ""
+      show_kofi = false
+      show_public_event_list = true
+      max_comment_length = 5000
+      allow_comments_after_event_default = true
+      mail_service = "none"
+      creator_email_addresses = []
+
+      [database]
+      mongodb_url = "mongodb://db:27017/gathio"
+
+services:
+  tailscale:
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-gathio
+    hostname: events
+    labels:
+      homelab.probe.url: https://events.comet-stork.ts.net/about
+      homelab.probe.app: gathio
+    volumes:
+      - /mnt/Fast/Configuration/tailscale/state-gathio:/var/lib/tailscale
+
+  db:
+    image: mongo:8.0
+    container_name: gathio_db
+    restart: unless-stopped
+    volumes:
+      - /mnt/Fast/Configuration/gathio/mongodb/data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+    logging: *logging-config
+
+  # A dump at each start and then each day. It keeps the dumps of 14 days
+  backup:
+    image: mongo:8.0
+    container_name: gathio_db_backup
+    init: true
+    restart: unless-stopped
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        while true; do
+          file=/backups/gathio-$$(date +%Y%m%d-%H%M%S).gz
+          if mongodump --quiet --host db --db gathio --gzip --archive="$$file.part" && mv "$$file.part" "$$file"; then
+            echo "Wrote $$file"
+            find /backups -name 'gathio-*.gz' -mtime +14 -delete
+          else
+            echo "The dump failed"
+            rm -f "$$file.part"
+          fi
+          sleep 86400
+        done
+    volumes:
+      - /mnt/Fast/Configuration/gathio/mongodb/backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging-config
+
+  application:
+    image: ghcr.io/lowercasename/gathio:1.7.1
+    network_mode: service:tailscale
+    container_name: app-gathio
+    init: true
+    labels:
+      config-content: *gathio-config # Recreates the container when the config changes
+    configs:
+      - source: gathio
+        target: /app/config/config.toml
+    volumes:
+      - /mnt/Fast/Configuration/gathio/images:/app/public/events
+    depends_on:
+      tailscale:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/about"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local
