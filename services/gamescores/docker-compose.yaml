@@ -74,7 +74,7 @@ services:
   # The public hostname and its service (http://127.0.0.1:8080) are set on the tunnel in the
   # Cloudflare dashboard, not here.
   cloudflared:
-    image: cloudflare/cloudflared:2026.10.7
+    image: cloudflare/cloudflared:2026.12.0
     container_name: cloudflared-gamescores
     network_mode: service:tailscale # Shares localhost with the application, so the tunnel reaches it on 127.0.0.1
     command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 run
