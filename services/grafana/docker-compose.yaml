@@ -607,7 +607,7 @@ services:
     logging: *logging-config
 
   alloy:
-    image: grafana/alloy:v1.21.3
+    image: grafana/alloy:v1.23.0
     labels:
       # Changes the service when the config changes, so that a Git update recreates the container.
       config-content: *alloy-config
