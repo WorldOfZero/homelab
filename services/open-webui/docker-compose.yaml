@@ -32,7 +32,7 @@ services:
       - /mnt/Fast/Configuration/tailscale/state-open-webui:/var/lib/tailscale
 
   application:
-    image: ghcr.io/open-webui/open-webui:v0.14.1
+    image: ghcr.io/open-webui/open-webui:v0.14.3
     network_mode: service:tailscale
     container_name: app-open-webui
     environment:
