@@ -167,38 +167,18 @@ configs:
       discovery:
         tag: tag:container # The page lists the devices with this tag
 
-      # Per-app settings (port, category, name, description, icon, pin, hide, path), by node name. Per-app
-      # settings live only here: since taildash 0.0.37 a worldofzero.com/cap/dashboard-app grant sets none.
+      # Per-app settings (port, category, name, description, icon, pin, hide, show, path), by node name. Use them
+      # only for what taildash cannot find itself: since 0.0.127 its registry gives the category of RomM,
+      # GameScores, AdventureLog, golink, tclip and gathio, and it hides the tsidp nodes (idp, tsidp).
       services:
         movie-night:
           port: 8443 # The host listener. Port 443 is the guest page, which has no taildash.json
-          category: Media
-        gamescores:
-          category: Games
-        romm:
-          category: Games
-        flights:
-          category: Travel
-        trips:
-          category: Travel
-        paste:
-          category: Tools
-        go:
-          category: Tools
-        chat:
-          category: Tools
-        events:
-          category: Tools
-        idp:
-          hide: true # The tsidp login node. It has no page of its own
-        tsidp:
-          hide: true # The tsidp sidecar. Its Serve always returns 502
 
 services:
   dash:
     # The version is the version of Taildash. Renovate updates it with all the Taildash search images in one pull
     # request, so the dashboard and the providers keep one version
-    image: ghcr.io/worldofzero/taildash:0.0.126
+    image: ghcr.io/worldofzero/taildash:0.0.127
     container_name: app-taildash
     user: "65532:65532" # The image's own non-root user - the state folder and secret files must be owned by it
     labels:
