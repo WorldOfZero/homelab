@@ -257,3 +257,14 @@ accounts. Give the service account the Viewer role, and give the token an expiry
 | Top memory containers | `topk(5, container_memory_working_set_bytes{name=~".+"})` |
 | Host IO pressure | `rate(node_pressure_io_waiting_seconds_total[5m])` |
 | Host OOM kills | `increase(node_vmstat_oom_kill[1h])` |
+
+## Taildash search
+
+The service `taildash-search` lets the Taildash search box find Grafana dashboards and folders. It is its own tailnet node, `grafana-search`, with `tag:provides-search` and `tag:grafana`. It searches with one service account with the Viewer role, so it shows every dashboard that a viewer can see. All tailnet members are Grafana viewers.
+
+First deploy:
+
+1. The tailnet policy in homelab-private must have `tag:provides-search`.
+2. In Grafana, make a service account with the Viewer role, and a token for it. Put the token in `/mnt/Fast/Configuration/grafana/taildash-search-secrets/token`, owned by `65532` with mode `600`.
+3. Make the state folder: `sudo install -d -o 65532 -g 65532 -m 700 /mnt/Fast/Configuration/grafana/taildash-search`.
+4. Make an auth key with the tags `tag:provides-search` and `tag:grafana`. Set it as `TAILDASH_SEARCH_AUTHKEY`, and the Taildash version as `TAILDASH_VERSION`, in the Portainer stack variables. Remove the auth key after the first start.

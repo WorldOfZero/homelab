@@ -103,3 +103,16 @@ at once.
    Encoder use is high at the start, because Jellyfin encodes ahead as fast as it can until throttling starts.
 3. In Dashboard → Activity (or the playback info overlay), the stream should show "Transcoding"
    with a hardware-accelerated video codec.
+
+## Taildash search
+
+The service `taildash-search` lets the Taildash search box find films, series and music in Jellyfin, with the account of each viewer. It is its own tailnet node, `jellyfin-search`, with `tag:provides-search` and `tag:media`.
+
+First deploy:
+
+1. The tailnet policy in homelab-private must have `tag:provides-search`.
+2. Turn on Quick Connect: Dashboard → General → Quick Connect.
+3. Make the state folder, owned by the image user: `sudo install -d -o 65532 -g 65532 -m 700 /mnt/Fast/Configuration/jellyfin/taildash-search`.
+4. Make an auth key with the tags `tag:provides-search` and `tag:media`. Set it as `TAILDASH_SEARCH_AUTHKEY`, and the Taildash version as `TAILDASH_VERSION`, in the Portainer stack variables. Remove the auth key after the first start.
+
+Each viewer connects their own Jellyfin account the first time they search: the results show "Connect your Jellyfin account", and Jellyfin asks for a Quick Connect code. The state folder holds the Jellyfin token of each viewer.
