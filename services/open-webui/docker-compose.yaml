@@ -10,6 +10,17 @@ x-logging-config:
 # Members log in with their Tailscale identity through tsidp. See README.md for the first deploy.
 
 configs:
+  # Taildash search for this app. The provider joins the tailnet itself with tsnet as the node "chat-search", with
+  # tag:provides-search and tag:tools, so the people who see the tile of the app can search it. Each viewer connects their
+  # own Open WebUI account from the results with an API key (Settings, Account). An admin must turn on API keys.
+  taildash-search:
+    content: &taildash-search |
+      hostname: chat-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      app_url: https://chat.comet-stork.ts.net
+      tags: [tag:tools]
+
   ts-serve:
     content: |
       {"TCP":{"443":{"HTTPS":true}},
@@ -61,6 +72,33 @@ services:
       tailscale:
         condition: service_healthy
     restart: always
+    logging: *logging-config
+
+  # Taildash search for this app (see the config taildash-search above). Its own tailnet node, not behind the sidecar
+  taildash-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-openwebui:0.0.118
+    container_name: taildash-search-openwebui
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *taildash-search # Recreates the container when the config changes
+    networks:
+      - default
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:tools
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/open-webui-search:/state # The node state and links.db, with the keys of the users. Not under /mnt/Fast/Configuration/open-webui, which is the data folder of Open WebUI
+    configs:
+      - source: taildash-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
     logging: *logging-config
 
 networks:

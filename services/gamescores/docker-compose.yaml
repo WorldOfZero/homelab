@@ -8,6 +8,17 @@ x-logging-config:
 
 # Serve is on the tailnet only. Guests use games.worldofzero.com, through the cloudflared container.
 configs:
+  # Taildash search for this app. The provider joins the tailnet itself with tsnet as the node "gamescores-search", with
+  # tag:provides-search and tag:gamescores. It reads the list of games (GET /api/games), the same for everyone, so no
+  # viewer links an account. It needs a GameScores version with /api/games.
+  taildash-search:
+    content: &taildash-search |
+      hostname: gamescores-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      app_url: https://gamescores.comet-stork.ts.net
+      tags: [tag:gamescores]
+
   ts-serve:
     content: |
       {"TCP":{"443":{"HTTPS":true}},
@@ -91,6 +102,33 @@ services:
       application:
         condition: service_healthy
     restart: always
+    logging: *logging-config
+
+  # Taildash search for this app (see the config taildash-search above). Its own tailnet node, not behind the sidecar
+  taildash-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-gamescores:0.0.118
+    container_name: taildash-search-gamescores
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *taildash-search # Recreates the container when the config changes
+    networks:
+      - default
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:gamescores
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/gamescores/taildash-search:/state # The node state
+    configs:
+      - source: taildash-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
     logging: *logging-config
 
 networks:

@@ -29,3 +29,13 @@ Accounts from tsidp have a random password. To keep a way in, set a password for
 Open WebUI saves most settings in its database at the first start. After that, change them in **Admin Panel > Settings**, because a change to the environment variable does nothing. The login settings (`OAUTH_*`) always come from the compose file.
 
 Models run on the `ollama` stack, which keeps one model in memory. Two members who use different models wait for each other.
+
+## Taildash search
+
+The service `taildash-search` lets the Taildash search box find each member's own old chats, and adds a "Chat about" row that opens a new chat with the search. It is its own tailnet node, `chat-search`, with `tag:provides-search` and `tag:tools`.
+
+1. In **Admin Panel > Settings > General**, turn on **API Keys**. In **Admin Panel > Users > Groups > Default permissions**, turn on the feature **API Keys** for members.
+2. Make the state folder: `sudo install -d -o 65532 -g 65532 -m 700 /mnt/Fast/Configuration/open-webui-search`.
+3. Set `TAILDASH_SEARCH_AUTHKEY` to an auth key with `tag:provides-search` and `tag:tools`, and deploy. Remove the variable after the first start.
+
+Each member connects once from the search results, with an API key from **Settings > Account**. Open WebUI has one key for each user, so a new key stops the old one.

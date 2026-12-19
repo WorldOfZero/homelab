@@ -32,3 +32,10 @@ curl -H 'Accept: text/plain' --data-urlencode 'filename=notes.txt' --data-urlenc
 ```
 
 Both commands print the URL of the paste.
+
+## Taildash search
+
+The service `taildash-search` lets the Taildash search box find pastes by file name and text. It is its own tailnet node, `paste-search`, with `tag:provides-search` and `tag:tools`. Every member can read every paste, so no member connects an account. It searches the 100 newest pastes.
+
+1. Make the state folder: `sudo install -d -o 65532 -g 65532 -m 700 /mnt/Fast/Configuration/tclip-search`.
+2. Set `TAILDASH_SEARCH_AUTHKEY` to an auth key with `tag:provides-search` and `tag:tools`, and deploy. Remove the variable after the first start.
