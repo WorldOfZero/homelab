@@ -19,14 +19,16 @@ On a macvlan network the container has its own MAC and IP directly on the LAN, s
 
 ## Deploying
 
-The network values are in the compose file. They are not secret, so they are in git and
-Portainer needs no environment variables for this stack:
+The network values are in the compose file. They are not secret, so they are in git. The only
+Portainer variable of this stack is `TAILDASH_SEARCH_AUTHKEY`, for the first start of
+[[#Taildash search]]:
 
 | Value | Setting | How to check it |
 |---|---|---|
 | LAN interface | `parent: eno1` | `ip route get 192.168.1.1` on minerva, the `dev` field |
 | Subnet and gateway | `192.168.1.0/24`, `192.168.1.1` | the same command, the `src` address |
 | Container address | `ipv4_address: 192.168.1.212` | must be outside the UniFi DHCP range (see below) |
+| Address of Taildash search | `ipv4_address: 192.168.1.213` | must be free and outside the UniFi DHCP range |
 
 Roon remotes connect to `192.168.1.212`, not to the address of minerva.
 
@@ -45,6 +47,37 @@ Configure the router once:
 2. After the first deploy, find the client with MAC `02:52:4f:4f:4e:01` in the client list.
    Name it "Roon Core", and set **Fixed IP Address** to `192.168.1.212`. This records the
    address in UniFi, so that nobody gives it to a different device.
+
+## Taildash search
+
+The service `taildash-search` is the Roon search provider of Taildash. It joins the tailnet as the node
+`roon-search` with `tag:provides-search` and `tag:media`, and finds the zones and the music of Roon in the
+search box of the dashboard. Each person who can reach the node can also play music in each zone. The
+provider logs each action with the tailnet login of the person.
+
+It is a Roon extension: it connects to the Core at `ROON_CORE=192.168.1.212:9330` with a WebSocket. It is on
+the `roon-lan` macvlan with its own address, `192.168.1.213`, and MAC `02:52:4f:4f:4e:02`, because a container
+on the normal Docker networks of minerva cannot reach a macvlan address of the same host. The macvlan also
+gives tsnet its outbound internet through the LAN gateway (IPv4 only).
+
+First start:
+
+1. Make sure that `192.168.1.213` is free and outside the UniFi DHCP range, as for `.212` (see
+   [[#UniFi]]). After the first deploy, name the client with MAC `02:52:4f:4f:4e:02` "Roon search", and set
+   its **Fixed IP Address** to `192.168.1.213`.
+2. Make the state folder, owned by the user of the image:
+
+   ```bash
+   sudo mkdir -p /mnt/Fast/Configuration/roon/taildash-search
+   sudo chown 65532:65532 /mnt/Fast/Configuration/roon/taildash-search
+   ```
+
+3. Set `TAILDASH_SEARCH_AUTHKEY` in the Portainer stack variables: a Tailscale auth key that allows
+   `tag:provides-search` and `tag:media` (see `ENVIRONMENT.md`). Only the first start needs it.
+4. Deploy the stack. The log of `taildash-search-roon` says "waiting for approval in Roon → Settings →
+   Extensions". Until then, the provider gives no results.
+5. In Roon, open **Settings → Extensions**, and select **Enable** for **TailDash search**. The provider
+   keeps the token of the Core in `roon.json` in the state folder, so a restart needs no new approval.
 
 ## Known limitations
 

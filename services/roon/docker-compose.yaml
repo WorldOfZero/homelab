@@ -7,6 +7,14 @@ x-logging-config:
     max-file: "3"
     tag: "{{.Name}}"
 
+configs:
+  taildash-search:
+    content: &taildash-search |
+      hostname: roon-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      tags: [tag:media]
+
 services:
   roonserver:
     image: steefdebruijn/docker-roonserver:debian-12-slim # Floating tag on purpose: the image only installs Roon, which updates itself in /app
@@ -32,6 +40,49 @@ services:
       - /mnt/Fast/Configuration/roon/data:/data
       - /mnt/Vault/Media/Music:/music
       - /mnt/Fast/Configuration/roon/backup:/backup
+    logging: *logging-config
+
+  # Taildash search for Roon (see the config taildash-search above): find the zones and the music of Roon, and play
+  # them. Its own tailnet node "roon-search", a Roon extension that connects to the Core over the LAN.
+  taildash-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-roon:0.0.135
+    container_name: taildash-search-roon
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *taildash-search # Recreates the container when the config changes
+    # Only on the macvlan: a container on the normal Docker networks of minerva cannot reach a macvlan address of
+    # the same host (192.168.1.212). The macvlan also gives tsnet its outbound internet through the LAN gateway.
+    networks:
+      roon-lan:
+        # The human must confirm that .213 is free and outside the UniFi DHCP range (see README)
+        ipv4_address: 192.168.1.213
+        mac_address: "02:52:4f:4f:4e:02" # Fixed, so UniFi tracks one client across container recreates; 02 = locally administered
+    # The macvlan network is IPv4-only, as for roonserver
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 1
+      net.ipv6.conf.default.disable_ipv6: 1
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:media
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+      - ROON_CORE=192.168.1.212:9330 # roonserver above: the WebSocket port of the Roon extension API
+    volumes:
+      # The node state, and roon.json with the token of the Roon Core (no other secret)
+      - /mnt/Fast/Configuration/roon/taildash-search:/state
+    configs:
+      - source: taildash-search
+        target: /config/search.yaml
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - roonserver
+    restart: unless-stopped
     logging: *logging-config
 
 networks:
