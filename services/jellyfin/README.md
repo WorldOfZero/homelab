@@ -113,6 +113,6 @@ First deploy:
 1. The tailnet policy in homelab-private must have `tag:provides-search`.
 2. Turn on Quick Connect: Dashboard → General → Quick Connect.
 3. Make the state folder, owned by the image user: `sudo install -d -o 65532 -g 65532 -m 700 /mnt/Fast/Configuration/jellyfin/taildash-search`.
-4. Make an auth key with the tags `tag:provides-search` and `tag:media`. Set it as `TAILDASH_SEARCH_AUTHKEY`, and the Taildash version as `TAILDASH_VERSION`, in the Portainer stack variables. Remove the auth key after the first start.
+4. Make an auth key with the tags `tag:provides-search` and `tag:media`. Set it as `TAILDASH_SEARCH_AUTHKEY` in the Portainer stack variables. Remove the auth key after the first start.
 
 Each viewer connects their own Jellyfin account the first time they search: the results show "Connect your Jellyfin account", and Jellyfin asks for a Quick Connect code. The state folder holds the Jellyfin token of each viewer.

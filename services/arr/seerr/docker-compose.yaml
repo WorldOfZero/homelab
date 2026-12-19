@@ -9,6 +9,17 @@ x-logging-config:
 # exporter: extends services/_shared/api-exporter.yaml. It reads counts from the API of the application
 # and serves them on :9712/metrics for Prometheus, which taildash-status reads for the tile.
 configs:
+  # Taildash search for this app. The provider joins the tailnet itself with tsnet as the node "seerr-search", with
+  # tag:provides-search and tag:media, so the people who see the tile of the app can search it. It searches with the Seerr API key (an admin key), so no viewer links an account; each viewer requests in Seerr with their own account. It gets the posters from image.tmdb.org.
+  taildash-search:
+    content: &taildash-search |
+      hostname: seerr-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      app_url: https://seerr.comet-stork.ts.net
+      tags: [tag:media]
+      api_key_file: /run/secrets/seerr_search_key
+
   # /.well-known/taildash.json goes to taildash-status in the taildash stack, on tailnet-local. See
   # x-taildash-status in services/taildash/docker-compose.yaml.
   ts-serve:
@@ -101,6 +112,40 @@ services:
         ]
     logging: *logging-config
 
+  # Taildash search for this app (see the config taildash-search above). Its own tailnet node, not behind the sidecar
+  taildash-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-seerr:0.0.78
+    container_name: taildash-search-seerr
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *taildash-search # Recreates the container when the config changes
+    networks:
+      - default
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:media
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/seerr/taildash-search:/state # The node state and links.db, with the keys of the users
+    configs:
+      - source: taildash-search
+        target: /config/search.yaml
+    secrets:
+      - seerr_search_key
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
 networks:
   tailnet-local:
     external: true # Create once on the host: docker network create tailnet-local
+
+# Outside Swarm, this is a bind mount of the host file, with the host owner and mode. The API key of Seerr (Settings, General, API Key), for Taildash search. It is an admin key: owner 65532, mode 600
+secrets:
+  seerr_search_key:
+    file: /mnt/Fast/Configuration/seerr/taildash-search-secrets/api-key

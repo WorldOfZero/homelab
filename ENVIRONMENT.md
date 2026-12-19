@@ -182,6 +182,7 @@ Optional. Without these, the last.fm panels stay empty, and the rest of the stac
 |---|---|---|---|
 | `MOVIE_NIGHT_VERSION` | `movie-night` — the image tag, without the `v`. Use `0.0.34` or later. | No | Portainer |
 | `TAILDASH_VERSION` | `taildash` — the image tag of `ghcr.io/worldofzero/taildash`, for example `0.0.45`. | No | Portainer |
+| `TAILDASH_SEARCH_AUTHKEY` | The `taildash-search` service of each app stack that has one: `adventurelog`, `airtrail`, `arr/seerr`, `audiobookshelf`, `golink`, `grafana`, `immich`, `jellyfin`, `karakeep`, `kavita`, `romm`, `tandoor`, `wallos`. A Tailscale auth key with `tag:provides-search` and the tag of that app. Only the first start needs it. The image versions are pinned in the compose files, and Renovate updates them in one pull request. | Yes | Portainer (secret), once |
 | `MOVIE_NIGHT_JELLYFIN_APIKEY` | `movie-night` — its own Jellyfin API key. Do not share it with other services. | Yes | Portainer (secret) |
 | `MOVIE_NIGHT_JELLYFIN_LIBRARIES` | `movie-night` — the ItemIds of the movie libraries, separated by commas | No | Portainer |
 

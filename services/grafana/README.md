@@ -267,4 +267,4 @@ First deploy:
 1. The tailnet policy in homelab-private must have `tag:provides-search`.
 2. In Grafana, make a service account with the Viewer role, and a token for it. Put the token in `/mnt/Fast/Configuration/grafana/taildash-search-secrets/token`, owned by `65532` with mode `600`.
 3. Make the state folder: `sudo install -d -o 65532 -g 65532 -m 700 /mnt/Fast/Configuration/grafana/taildash-search`.
-4. Make an auth key with the tags `tag:provides-search` and `tag:grafana`. Set it as `TAILDASH_SEARCH_AUTHKEY`, and the Taildash version as `TAILDASH_VERSION`, in the Portainer stack variables. Remove the auth key after the first start.
+4. Make an auth key with the tags `tag:provides-search` and `tag:grafana`. Set it as `TAILDASH_SEARCH_AUTHKEY` in the Portainer stack variables. Remove the auth key after the first start.

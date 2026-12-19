@@ -1,4 +1,14 @@
 configs:
+  # Taildash search for this app. The provider joins the tailnet itself with tsnet as the node "wallos-search", with
+  # tag:provides-search and tag:subscriptions, so the people who see the tile of the app can search it. Each viewer connects their own Wallos account from the results with their API key (Profile, API Key).
+  taildash-search:
+    content: &taildash-search |
+      hostname: wallos-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      app_url: https://wallos.comet-stork.ts.net
+      tags: [tag:subscriptions]
+
   ts-serve:
     content: |
       {"TCP":{"443":{"HTTPS":true}},
@@ -35,6 +45,32 @@ services:
       retries: 3
       start_period: 30s
     restart: always
+
+  # Taildash search for this app (see the config taildash-search above). Its own tailnet node, not behind the sidecar
+  taildash-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-wallos:0.0.78
+    container_name: taildash-search-wallos
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *taildash-search # Recreates the container when the config changes
+    networks:
+      - default
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:subscriptions
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/wallos/taildash-search:/state # The node state and links.db, with the keys of the users
+    configs:
+      - source: taildash-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
 
 networks:
   tailnet-local:
