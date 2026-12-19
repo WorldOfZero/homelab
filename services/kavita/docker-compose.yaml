@@ -37,7 +37,7 @@ services:
     volumes:
       - /mnt/Fast/Configuration/tailscale/state-kavita:/var/lib/tailscale
   application:
-    image: linuxserver/kavita:0.9.1
+    image: linuxserver/kavita:0.9.2
     network_mode: service:tailscale
     container_name: app-kavita
     environment:
