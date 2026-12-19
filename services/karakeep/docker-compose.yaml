@@ -29,7 +29,7 @@ services:
       - '/mnt/Fast/Configuration/tailscale/state-karakeep:/var/lib/tailscale'
 
   web:
-    image: ghcr.io/karakeep-app/karakeep:0.34.1
+    image: ghcr.io/karakeep-app/karakeep:0.36.0
     restart: unless-stopped
     network_mode: service:tailscale
     container_name: app-karakeep
