@@ -1,0 +1,190 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+# Taildash search of local, public data. These providers search public sites on the internet, not an app of this
+# homelab, so they share a stack of their own. Each data source is its own provider: one container and one tailnet
+# node, with tag:provides-search and tag:local, which every tailnet member can search. They link no account and
+# hold no secret of a viewer. See README.md for the first deploy.
+
+configs:
+  # Alamo Drafthouse: the films and the next showings of the Bay Area cinemas, from the public schedule of
+  # drafthouse.com, read once an hour.
+  alamo-search:
+    content: &alamo-search |
+      hostname: alamo-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      tags: [tag:local]
+      market: sf
+  # Jack London Square: the events board of jacklondonsquare.com, from the Mall Maverick API of the site.
+  jls-events-search:
+    content: &jls-events-search |
+      hostname: jls-events-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      tags: [tag:local]
+      name: Jack London Square
+      timezone: America/Los_Angeles
+      sources:
+        - type: mallmaverick
+          name: Jack London Square
+          property: 805
+          api_key_file: /secrets/mallmaverick_key
+  # The Oakland farmers markets, which have no feed: their days and hours. Check them on the sites of the markets
+  # each season, and add the closed days to exceptions.
+  markets-search:
+    content: &markets-search |
+      hostname: markets-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      tags: [tag:local]
+      name: Oakland farmers markets
+      timezone: America/Los_Angeles
+      recurring:
+        - name: Jack London Square Farmers Market
+          place: Water Street at Broadway
+          url: https://jacklondonoakland.org/do/jack-london-square-farmers-market
+          weekdays: [sun]
+          start: "11:00"
+          end: "16:00"
+        - name: Grand Lake Farmers Market
+          place: Splash Pad Park, Grand Ave and Lake Park Ave
+          url: https://www.agriculturalinstitute.org/grand-lake
+          weekdays: [sat]
+          start: "09:00"
+          end: "14:00"
+          exceptions: [2026-12-26]
+        - name: Old Oakland Farmers Market
+          place: 9th Street at Broadway
+          url: https://uvfm.org/old-oakland-fridays
+          weekdays: [fri]
+          start: "08:00"
+          end: "14:00"
+  # Voxbody Studio: its Tockify calendar, an iCal feed.
+  voxbody-search:
+    content: &voxbody-search |
+      hostname: voxbody-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      tags: [tag:local]
+      name: Voxbody Studio
+      timezone: America/Los_Angeles
+      sources:
+        - type: ical
+          name: Voxbody Studio
+          url: https://feeds.tockify.com/api/feeds/ics/voxbodystudio
+
+services:
+  alamo-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-alamo:0.0.145
+    container_name: taildash-search-alamo
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *alamo-search # Recreates the container when the config changes
+    networks:
+      - default # Reaches drafthouse.com
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:local
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/local-search/alamo:/state # The node state
+    configs:
+      - source: alamo-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
+  jls-events-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-events:0.0.145
+    container_name: taildash-search-jls-events
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *jls-events-search # Recreates the container when the config changes
+    networks:
+      - default # Reaches api.mallmaverick.com and its images
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:local
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/local-search/jls-events:/state # The node state
+      - /mnt/Fast/Configuration/local-search/secrets/mallmaverick_key:/secrets/mallmaverick_key:ro # The public key of the site; see README.md
+    configs:
+      - source: jls-events-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
+  markets-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-events:0.0.145
+    container_name: taildash-search-markets
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *markets-search # Recreates the container when the config changes
+    networks:
+      - default # Reaches the images of the markets, if any
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:local
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/local-search/markets:/state # The node state
+    configs:
+      - source: markets-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
+  voxbody-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-events:0.0.145
+    container_name: taildash-search-voxbody
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *voxbody-search # Recreates the container when the config changes
+    networks:
+      - default # Reaches feeds.tockify.com
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:local
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/local-search/voxbody:/state # The node state
+    configs:
+      - source: voxbody-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local
