@@ -151,7 +151,7 @@ when the stack updates from Git and the image builds again. See `services/portai
 | tsidp | Status, tailnet probe, logins for each service, errors, resources and logs |
 | Media Interest | Watch time, top titles, directors, studios, genres, artists and albums, and watch history for the last 30 days. All Grafana users can see the watch history of each person. |
 | Roon | Core starts, stream problems, Bluesound device connections and errors, core resources, host load, and logs |
-| Tailnet Apps | Each app's status and 7-day uptime as TailDash sees it from the tailnet, how long since TailDash last listed the tailnet, the log problems that broke apps before (nodes that cannot join, permission denied on state folders, databases that cannot open, TailDash refused by the Tailscale API), and the errors of each search provider |
+| Tailnet Apps | Each app's status and 7-day uptime as TailDash sees it from the tailnet, how long since TailDash last listed the tailnet, the log problems that broke apps before (nodes that cannot join, permission denied on state folders, databases that cannot open, TailDash refused by the Tailscale API), the errors of each search provider, and the search and probe times: first result and complete time per provider (measured in the browsers), the whole search, failed searches, the probe time per app, and the meta fetch of each provider |
 | Disc Ripper | Drives, active rips, throughput, read errors and drive health of the disc ripper on the Windows PC |
 
 The Media Stack, GPU and Ollama, and Network dashboards show Jellyfin events as marks on their panels: stream starts and stops, SyncPlay group waits, and library scans. To hide a type of mark, use the switches at the top of the dashboard.
