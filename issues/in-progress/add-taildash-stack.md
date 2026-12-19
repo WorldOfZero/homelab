@@ -52,6 +52,7 @@ Run [WorldOfZero/taildash](https://github.com/WorldOfZero/taildash) as the stack
 - 2026-12-07, from the taildash implementer (relayed by the human): taildash 0.0.36 reads per-app settings (port, category, name, description, icon, pin, hide, path) from the tailnet policy, through the capability `worldofzero.com/cap/dashboard-app` granted from an app's tag to `tag:dashboard`. A policy change applies within a minute, with no redeploy. `dash.yaml` needs no `services:` block. Apps with no category take one from the apps that share a tag.
 - 2026-12-07: The stack drops the `services:` block, so it needs taildash 0.0.36 or later, and the movie-night port 8443 must come from a policy grant. The service now has the `config-content` label from `services/portainer/README.md`, so a GitOps update applies a change to `dash.yaml`.
 - 2026-12-19: The image is pinned in the compose file, `ghcr.io/worldofzero/taildash:0.0.80`, in place of `TAILDASH_VERSION`. The Renovate group `taildash` updates it with the Taildash search providers in one pull request.
+- 2026-12-19: From the human: taildash replaces Homepage fully. The Homepage stack (`services/homepage`) is removed from the repo.
 
 ## Resolution
 

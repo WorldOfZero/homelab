@@ -26,7 +26,7 @@ referencing a new variable, or stops referencing one.
 
 | Variable | Used by | Secret? | Where |
 |---|---|---|---|
-| `TS_AUTHKEY` | The shared sidecar (`services/_shared/tailscale.yaml`), so every stack that extends it: `adventurelog`, `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `gathio`, `grafana`, `homepage`, `immich`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `ollama`, `open-webui`, `romm`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos`. Also `golink`, `taildash` and `tclip`, which join the tailnet without a sidecar | Yes | Portainer (shared, if supported) |
+| `TS_AUTHKEY` | The shared sidecar (`services/_shared/tailscale.yaml`), so every stack that extends it: `adventurelog`, `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `gathio`, `grafana`, `immich`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `ollama`, `open-webui`, `romm`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos`. Also `golink`, `taildash` and `tclip`, which join the tailnet without a sidecar | Yes | Portainer (shared, if supported) |
 | `TAILSCALE_AUTH_TOKEN` | `tailscale` (the main tailnet node) — same purpose as `TS_AUTHKEY` above, different name; see Improvements.md §8 | Yes | Portainer (shared, if supported) |
 | `TS_CERT_DOMAIN` | Every sidecar's `ts-serve` config (`services/*/docker-compose.yaml`, the `configs:` block) | No | Auto (not user-set) — supplied by Tailscale itself; the `$$` escaping in those files is deliberate, don't "fix" it into a Portainer variable |
 
@@ -210,12 +210,6 @@ Copy the token from the `docker run` command that the dashboard shows. Then add 
 | movie-night | `movie-night.worldofzero.com` | `http://127.0.0.1:8080` |
 
 Never route `127.0.0.1:8081` of movie-night through a tunnel. Host sign-in and the metrics are on that port.
-
-## Homepage dashboard API keys
-
-`homepage` has only links, so it needs no API keys. You can remove these variables from its Portainer
-stack: `JELLYFIN_APIKEY`, `KAVITA_APIKEY`, `RADARR_APIKEY`, `SEERR_APIKEY`, `SONARR_APIKEY`,
-`WALLOS_APIKEY` and `TS_APIKEY`.
 
 ## Dead / template leftovers
 

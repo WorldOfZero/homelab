@@ -47,7 +47,6 @@ parameter. A client must send the `Authorization: MediaBrowser Token="…"` head
 
 | Client | Where it is configured | Jellyfin 12 |
 |---|---|---|
-| Homepage widget | `services/homepage/config/services.yaml` | Needs `version: 2`, which is set |
 | Seerr | Seerr settings (its own database) | Not confirmed. Test the login after the upgrade |
 | Sonarr and Radarr library refresh | Settings → Connect in each app (if configured) | Not confirmed. Test a connection |
 | Moonfin clients | Moonbase plugin | Moonbase 2.x supports Jellyfin 12 |

@@ -1,7 +1,0 @@
----
-# For configuration options and examples, please see:
-# https://gethomepage.dev/configs/info-widgets/
-
-- greeting:
-    text_size: xl
-    text: Welcome to the homelab. Select a service, or start to type its name.
