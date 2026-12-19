@@ -6,12 +6,12 @@ Each tailnet member can make links. Only the owner of a link can change it.
 
 ## First deploy
 
-1. Merge the tailnet policy that has `tag:tools` (homelab-private). Before that, the node cannot ask for the tag and does not join.
+1. Merge the tailnet policy that has `tag:tools` (homelab-private). Step 6 needs it.
 2. In the TrueNAS UI, create the dataset `/mnt/Fast/Configuration/golink`. Set its owner to `65532:65532`. Do not create it with `zfs create`.
 3. Make sure that MagicDNS and HTTPS certificates are on in the Tailscale admin console, and that no other node has the name `go`.
-4. Make sure that `TS_AUTHKEY` is in the values file of `scripts/portainer-sync.nu`. The key must not be ephemeral, because an ephemeral node goes away when the container stops. If the key has tags, they must permit `tag:container` and `tag:tools`.
+4. Make sure that `TS_AUTHKEY` is in the values file of `scripts/portainer-sync.nu`. The key must not be ephemeral, because an ephemeral node goes away when the container stops. The stack asks only for `tag:container`, so the shared key works.
 5. Create the stack: `nu scripts/portainer-sync.nu create golink`.
-6. Make sure that the `go` node has `tag:container` and `tag:tools` in the admin console. Without them, taildash does not show it.
+6. In the admin console, add `tag:tools` to the `go` node (Machines, `go`, Edit ACL tags), so it keeps `tag:container` and `tag:tools`. The grants of the shared tools need `tag:tools`.
 
 Prometheus finds the probe from the labels in `docker-compose.yaml`, so Grafana needs no change.
 

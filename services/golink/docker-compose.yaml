@@ -39,7 +39,9 @@ services:
       TZ: America/Los_Angeles
       # Only the first start needs the auth key; the node keeps its state after that
       TS_AUTHKEY: ${TS_AUTHKEY}
-      TS_ADVERTISE_TAGS: tag:container,tag:tools # Applies only at the first login. For a registered node, set the tags in the admin console
+      # The tag of the shared auth key. Add tag:tools in the admin console after the first login (Machines, go, Edit
+      # ACL tags): the shared key cannot give it, and the grants of the shared tools need it
+      TS_ADVERTISE_TAGS: tag:container
     volumes:
       - /mnt/Fast/Configuration/golink:/home/nonroot # golink.db (the links) and .config/tsnet-golink (the node state)
     cap_drop:
