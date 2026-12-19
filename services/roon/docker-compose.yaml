@@ -73,9 +73,8 @@ services:
     configs:
       - source: taildash-search
         target: /config/search.yaml
-    read_only: true
-    tmpfs:
-      - /tmp
+    # No read_only: Compose copies the content of the config above into the container after it creates it, and a
+    # read-only root file system leaves /config/search.yaml missing
     cap_drop:
       - ALL # tsnet runs in userspace and needs no capabilities
     security_opt:
