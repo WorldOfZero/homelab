@@ -1,0 +1,52 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+# Taildash search for Home Assistant. Home Assistant runs on the Home Assistant Yellow, not on this host, so its
+# search provider is a stack of its own. The provider joins the tailnet itself with tsnet as the node
+# "homeassistant-search", with tag:provides-search and tag:home-assistant, so the people who see the Home Assistant
+# tile can search it. It reaches Home Assistant over the tailnet. See README.md for the first deploy.
+
+configs:
+  taildash-search:
+    content: &taildash-search |
+      hostname: homeassistant-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      app_url: https://homeassistant.comet-stork.ts.net
+      tags: [tag:home-assistant]
+
+services:
+  taildash-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-homeassistant:0.0.80
+    container_name: taildash-search-homeassistant
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *taildash-search # Recreates the container when the config changes
+    networks:
+      - default
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:home-assistant
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/home-assistant-search:/state # The node state and links.db, with the token of each viewer
+    configs:
+      - source: taildash-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local
