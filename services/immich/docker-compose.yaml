@@ -42,7 +42,7 @@ services:
       - /mnt/Fast/Configuration/tailscale/state-immich:/var/lib/tailscale
 
   application:
-    image: ghcr.io/immich-app/immich-server:v3.4.2
+    image: ghcr.io/immich-app/immich-server:v3.4.3
     network_mode: service:tailscale # Prometheus scrapes tailscale-immich:8081 and :8082 through tailnet-local
     container_name: app-immich
     environment:
@@ -76,7 +76,7 @@ services:
 
   machine-learning:
     # CPU inference: the 4 GB GPU is shared by Jellyfin and Ollama. Use the -cuda tag to move it there.
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3
     container_name: immich-machine-learning
     environment:
       MACHINE_LEARNING_MODEL_REVISION: v2
