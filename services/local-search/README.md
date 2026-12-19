@@ -8,6 +8,7 @@ Taildash search providers of local, public data: things to do near home, not app
 | Jack London Square | `jls-events-search` | The events board of jacklondonsquare.com: `!event date:saturday`, `santa`. |
 | Oakland farmers markets | `markets-search` | The days and hours of the Jack London Square, Grand Lake and Old Oakland markets, from the config: `!market`, `market date:sunday`. Check them each season and add the closed days to `exceptions`. |
 | Vox | `voxbody-search` | The classes and events of Voxbody Studio, from its Tockify iCal feed: `!event voxbody`, `yoga date:+1week`. |
+| BART | `bart-search` | The next trains at a station, live, and the timetable of a day: `12th st`, `bart lake merritt`, `!train date:saturday`. Set `home_stops` to list your stations with no words. |
 
 None of them sends the words of a search to the internet: each reads its whole source on a timer and searches its own copy.
 
@@ -18,7 +19,7 @@ None of them sends the words of a search to the internet: each reads its whole s
 
    ```sh
    cd /mnt/Fast/Configuration
-   sudo install -d -o 65532 -g 65532 -m 700 local-search/alamo local-search/jls-events local-search/markets local-search/voxbody local-search/secrets
+   sudo install -d -o 65532 -g 65532 -m 700 local-search/alamo local-search/jls-events local-search/markets local-search/voxbody local-search/bart local-search/secrets
    ```
 
    Then put the Mall Maverick key of Jack London Square in `local-search/secrets/mallmaverick_key`, readable by `65532`. The key is public: it is `API_KEY` in the script `https://jacklondonsquare.com/_nuxt/28e4fe9.js` that every visitor's browser loads (the file name changes when the site changes). Keep it out of this repo anyway:

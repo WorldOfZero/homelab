@@ -78,6 +78,21 @@ configs:
         - type: ical
           name: Voxbody Studio
           url: https://feeds.tockify.com/api/feeds/ics/voxbodystudio
+  # BART: the timetable and the live departures of the trains, from the public feeds of bart.gov (no key).
+  bart-search:
+    content: &bart-search |
+      hostname: bart-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      tags: [tag:local]
+      name: BART
+      feeds:
+        - name: BART
+          static_url: https://www.bart.gov/dev/schedules/google_transit.zip
+          realtime_url: https://api.bart.gov/gtfsrt/tripupdate.aspx
+          alerts_url: https://api.bart.gov/gtfsrt/alerts.aspx
+          # The stations that rank first, and that a search with no words lists: IDs of stops.txt or names.
+          home_stops: [LAKE]
 
 services:
   alamo-search:
@@ -177,6 +192,32 @@ services:
       - /mnt/Fast/Configuration/local-search/voxbody:/state # The node state
     configs:
       - source: voxbody-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
+  bart-search:
+    # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
+    image: ghcr.io/worldofzero/taildash-search-transit:0.0.152
+    container_name: taildash-search-bart
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *bart-search # Recreates the container when the config changes
+    networks:
+      - default # Reaches www.bart.gov and api.bart.gov
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:local
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/local-search/bart:/state # The node state and the last good timetable
+    configs:
+      - source: bart-search
         target: /config/search.yaml
     cap_drop:
       - ALL # tsnet runs in userspace and needs no capabilities
