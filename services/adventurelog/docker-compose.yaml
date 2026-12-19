@@ -18,6 +18,15 @@ configs:
           {"Handlers":{"/":
           {"Proxy":"http://127.0.0.1:80"}}}},
       "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+  # AdventureLog 0.14 gives its cookies the domain .ts.net, from an old list of public suffixes. Browsers refuse a
+  # cookie for ts.net, so each form failed with "CSRF verification failed". This keeps the cookies on the host.
+  adventurelog-settings:
+    content: &adventurelog-settings |
+      from main.settings import *  # noqa: F401,F403
+
+      SESSION_COOKIE_DOMAIN = None
+      CSRF_COOKIE_DOMAIN = None
+
   airtrail-sync:
     content: &airtrail-sync |
       """Copy flights from AirTrail to AdventureLog. One way: AirTrail is the source."""
@@ -220,8 +229,14 @@ services:
     image: ghcr.io/seanmorley15/adventurelog:v0.14.0
     network_mode: service:tailscale
     container_name: app-adventurelog
+    labels:
+      config-content: *adventurelog-settings # Recreates the container when the settings change
+    configs:
+      - source: adventurelog-settings
+        target: /code/main/tailnet_settings.py
     environment:
       TZ: America/Los_Angeles
+      DJANGO_SETTINGS_MODULE: main.tailnet_settings # The settings of the image, with the cookie fix above
       SITE_URL: https://trips.comet-stork.ts.net
       SECRET_KEY: ${ADVENTURELOG_SECRET_KEY:?Set ADVENTURELOG_SECRET_KEY in the Portainer stack variables}
       PGHOST: db
