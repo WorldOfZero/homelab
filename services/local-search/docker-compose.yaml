@@ -82,7 +82,7 @@ configs:
 services:
   alamo-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-alamo:0.0.145
+    image: ghcr.io/worldofzero/taildash-search-alamo:0.0.152
     container_name: taildash-search-alamo
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -108,7 +108,7 @@ services:
 
   jls-events-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-events:0.0.145
+    image: ghcr.io/worldofzero/taildash-search-events:0.0.152
     container_name: taildash-search-jls-events
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -135,7 +135,7 @@ services:
 
   markets-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-events:0.0.145
+    image: ghcr.io/worldofzero/taildash-search-events:0.0.152
     container_name: taildash-search-markets
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -161,7 +161,7 @@ services:
 
   voxbody-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-events:0.0.145
+    image: ghcr.io/worldofzero/taildash-search-events:0.0.152
     container_name: taildash-search-voxbody
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
