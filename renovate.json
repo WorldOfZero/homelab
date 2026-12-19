@@ -47,11 +47,12 @@
       "enabled": false
     },
     {
-      "description": "Taildash search providers: one image for each app, in the stack of that app, all from the same Taildash release. One pull request updates all of them together, so the providers keep one version. Each stack deploys its own provider when the pull request merges.",
+      "description": "Taildash: the dashboard (services/taildash) and the search providers, one image for each app in the stack of that app. All come from the same Taildash release, so one pull request updates all of them together and they keep one version. Each stack deploys its own image when the pull request merges.",
       "matchPackageNames": [
+        "ghcr.io/worldofzero/taildash",
         "ghcr.io/worldofzero/taildash-search-**"
       ],
-      "groupName": "taildash search providers"
+      "groupName": "taildash"
     }
   ]
 }
