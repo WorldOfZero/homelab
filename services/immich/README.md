@@ -9,8 +9,9 @@
    - `/mnt/Fast/Configuration/immich/` with `postgres`, `thumbs`, `encoded-video` and `model-cache` in it. The database must be on a local pool, not a network share.
    - `/mnt/Fast/Configuration/tailscale/state-immich`.
 2. Add the stack in Portainer from `services/immich/docker-compose.yaml`, with the shared `TS_AUTHKEY` and a new `IMMICH_DB_PASSWORD` (letters and digits only).
-3. Open the site and create the admin user.
-4. Under **Administration > Video transcoding**, set hardware acceleration to **NVENC**.
+3. In the Tailscale admin console, add `tag:photos` to the node, and keep `tag:container`. With `tag:photos`, the people in `group:photo-users` see the tile and reach the app, and the Taildash search provider can reach it. The shared `TS_AUTHKEY` gives only `tag:container`.
+4. Open the site and create the admin user.
+5. Under **Administration > Video transcoding**, set hardware acceleration to **NVENC**.
 
 ## Machine learning
 

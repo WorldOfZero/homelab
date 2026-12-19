@@ -9,7 +9,8 @@
    - `/mnt/Fast/Configuration/audiobookshelf/config` and `/mnt/Fast/Configuration/audiobookshelf/metadata`.
    - `/mnt/Fast/Configuration/tailscale/state-audiobookshelf`.
 2. Add the stack in Portainer from `services/audiobookshelf/docker-compose.yaml`, with the shared `TS_AUTHKEY` variable.
-3. Open the site and create the root user. Add a library for `/audiobooks` and a podcast library for `/podcasts`.
+3. In the Tailscale admin console, add `tag:audiobooks` to the node, and keep `tag:container`. With `tag:audiobooks`, the people in `group:audiobook-users` see the tile and reach the app, and the Taildash search provider can reach it. The shared `TS_AUTHKEY` gives only `tag:container`.
+4. Open the site and create the root user. Add a library for `/audiobooks` and a podcast library for `/podcasts`.
 
 Put each book in its own folder, as `Author/Title/` or `Author/Series/Title/`. Audiobookshelf reads the folder names when the files have no tags.
 
