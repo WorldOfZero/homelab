@@ -46,7 +46,7 @@ services:
   # them. Its own tailnet node "roon-search", a Roon extension that connects to the Core over the LAN.
   taildash-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-roon:0.0.139
+    image: ghcr.io/worldofzero/taildash-search-roon:0.0.145
     container_name: taildash-search-roon
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
