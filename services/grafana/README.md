@@ -151,6 +151,7 @@ when the stack updates from Git and the image builds again. See `services/portai
 | tsidp | Status, tailnet probe, logins for each service, errors, resources and logs |
 | Media Interest | Watch time, top titles, directors, studios, genres, artists and albums, and watch history for the last 30 days. All Grafana users can see the watch history of each person. |
 | Roon | Core starts, stream problems, Bluesound device connections and errors, core resources, host load, and logs |
+| Tailnet Apps | Each app's status and 7-day uptime as TailDash sees it from the tailnet, how long since TailDash last listed the tailnet, the log problems that broke apps before (nodes that cannot join, permission denied on state folders, databases that cannot open, TailDash refused by the Tailscale API), and the errors of each search provider |
 | Disc Ripper | Drives, active rips, throughput, read errors and drive health of the disc ripper on the Windows PC |
 
 The Media Stack, GPU and Ollama, and Network dashboards show Jellyfin events as marks on their panels: stream starts and stops, SyncPlay group waits, and library scans. To hide a type of mark, use the switches at the top of the dashboard.
@@ -204,6 +205,14 @@ The `blackbox` service checks each application at its tailnet address each minut
 | Low on space | Vault has under 2 TB, Fast under 100 GB, Fast/Telemetry under 10 GB, or boot-pool under 20 GB |
 | Backup is old | Flights, Tandoor or Kavita has no backup in 26 hours |
 | Jellyfin stream uses DERP | With a stream on, Jellyfin sends more than 10 kB/s through DERP for 3 minutes |
+| Portainer cannot deploy a stack | Portainer fails to deploy a stack more than twice in 30 minutes |
+| Tailnet node cannot join | A container logs a tag error, an invalid key, or a tsnet login link, for 10 minutes. Its auth key is missing, used up, or does not allow its tags |
+| Container cannot open its state | A container logs `permission denied` on opening or making a file, for 5 minutes. Its state folder has the wrong owner |
+| Database cannot open | A container logs `unable to open database file`, for 5 minutes |
+| TailDash cannot use the Tailscale API | The dashboard logs a refused token, an empty secret file, or a failed policy read, more than twice in 15 minutes |
+| TailDash has stopped refreshing | TailDash has not listed the tailnet for 10 minutes, or Prometheus cannot read its metrics |
+| App down on the tailnet | TailDash sees an app down for 30 minutes |
+| Search provider fails | A TailDash search provider logs more than 10 errors in 30 minutes (a search the browser cancels does not count) |
 
 ## UniFi logs
 
@@ -235,6 +244,8 @@ and health messages, and they show no API keys.
 Port 1514 has no authentication, so all LAN devices can send lines to Loki through it. Treat these lines as a guide, not as proof. Do not forward this port from the internet.
 
 The Tailscale sidecars serve health and metrics on all interfaces, at port 41234 in most stacks, so Prometheus can read them on `tailnet-local`. Tailnet devices can read them if the tailnet policy allows it. The minerva node has host networking, so all LAN devices can read port 41235. These ports show traffic counts, and no secrets.
+
+TailDash serves `/metrics` on port 9810 of `app-taildash`, on `tailnet-local`, with no published port. Each container on `tailnet-local` can read the name and status of every app on the tailnet.
 
 `docker-state-exporter` reads the Docker socket. It makes only GET calls and it publishes no port.
 

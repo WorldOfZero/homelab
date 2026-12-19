@@ -424,6 +424,12 @@ configs:
               regex: tailscaled_(inbound|outbound)_(bytes|packets|dropped_packets)_total
               action: keep
 
+        # The status of each app, as TailDash sees it from the tailnet. TailDash serves only /metrics on this port,
+        # on tailnet-local, with no published port.
+        - job_name: taildash
+          static_configs:
+            - targets: ["app-taildash:9810"]
+
         - job_name: gamescores
           static_configs:
             - targets: ["tailscale-gamescores:9464"]

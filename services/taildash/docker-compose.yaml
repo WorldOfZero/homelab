@@ -163,6 +163,9 @@ configs:
       # A tailnet policy grant of this application capability decides who may open the page. The capability
       # values give per-group tags, and "role": "admin" for operators. No value may list tag:container
       capability: worldofzero.com/cap/dashboard
+      # Prometheus of the grafana stack reads the status of each app here, on tailnet-local. The port is not
+      # published, and serves only /metrics
+      metrics_listen: ":9810"
 
       discovery:
         tag: tag:container # The page lists the devices with this tag

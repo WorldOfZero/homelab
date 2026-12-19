@@ -696,3 +696,346 @@ groups:
     labels:
       severity: warning
     isPaused: false
+  - uid: tailnet-node-cannot-join
+    title: Tailnet node cannot join
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: P8E80F9AEF21F6940
+      model:
+        refId: A
+        expr: 'sum by (container) (count_over_time({container=~".+"} |~ "requested tags .+ are invalid or not permitted|To start this tsnet server, restart with TS_AUTHKEY set|invalid key: " [15m]))'
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 100
+        queryType: instant
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+        intervalMs: 1000
+        maxDataPoints: 43200
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    annotations:
+      summary: '{{ $labels.container }} cannot join the tailnet. Its auth key is missing or used up, or does not allow the tags it asks for. Its log has the tag error or a login link.'
+    labels:
+      severity: warning
+    isPaused: false
+  - uid: state-permission-denied
+    title: Container cannot open its state
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: P8E80F9AEF21F6940
+      model:
+        refId: A
+        expr: 'sum by (container) (count_over_time({container=~".+"} |~ "(open|mkdir|create) [^ ]+: permission denied" [15m]))'
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 100
+        queryType: instant
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+        intervalMs: 1000
+        maxDataPoints: 43200
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    annotations:
+      summary: '{{ $labels.container }} gets permission denied on a file or folder. Give its state folder to the user the container runs as (65532 for the TailDash search providers).'
+    labels:
+      severity: warning
+    isPaused: false
+  - uid: database-cannot-open
+    title: Database cannot open
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: P8E80F9AEF21F6940
+      model:
+        refId: A
+        expr: 'sum by (container) (count_over_time({container=~".+"} |= "unable to open database file" [15m]))'
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 100
+        queryType: instant
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+        intervalMs: 1000
+        maxDataPoints: 43200
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    annotations:
+      summary: '{{ $labels.container }} cannot open its SQLite database. Its folder may be missing, not mounted, or owned by another user.'
+    labels:
+      severity: warning
+    isPaused: false
+  - uid: taildash-api-refused
+    title: TailDash cannot use the Tailscale API
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: P8E80F9AEF21F6940
+      model:
+        refId: A
+        expr: 'sum(count_over_time({container="app-taildash"} |~ "cannot fetch token|API token invalid|client_secret_file: the file .* is empty|client_id_file: the file .* is empty|read policy: " [15m]))'
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 100
+        queryType: instant
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 2
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+        intervalMs: 1000
+        maxDataPoints: 43200
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    annotations:
+      summary: 'TailDash cannot use its OAuth client. The secret files may be empty or wrong, the client may be deleted, or it lacks a scope. The admin page of dash shows the error; restart the stack after fixing the files.'
+    labels:
+      severity: warning
+    isPaused: false
+  - uid: taildash-refresh-stale
+    title: TailDash has stopped refreshing
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: PBFA97CFB590B2093
+      model:
+        refId: A
+        expr: '(time() - taildash_last_refresh_seconds) or on() (absent(taildash_last_refresh_seconds) * 1e9)'
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 100
+        range: false
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 600
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+        intervalMs: 1000
+        maxDataPoints: 43200
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    annotations:
+      summary: 'TailDash has not listed the tailnet for over 10 minutes, or Prometheus cannot read its metrics. New apps and status changes do not show on dash.'
+    labels:
+      severity: warning
+    isPaused: false
+  - uid: tailnet-app-down
+    title: App down on the tailnet
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: PBFA97CFB590B2093
+      model:
+        refId: A
+        expr: '1 - taildash_app_up'
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 100
+        range: false
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 0
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+        intervalMs: 1000
+        maxDataPoints: 43200
+    noDataState: OK
+    execErrState: Error
+    for: 30m
+    annotations:
+      summary: '{{ $labels.app }} has been down for 30 minutes, as TailDash sees it from the tailnet.'
+    labels:
+      severity: warning
+    isPaused: false
+  - uid: search-provider-errors
+    title: Search provider fails
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 1800
+        to: 0
+      datasourceUid: P8E80F9AEF21F6940
+      model:
+        refId: A
+        expr: 'sum by (container) (count_over_time({container=~"taildash-search-.+"} |~ " (search|link): " != "context canceled" [30m]))'
+        instant: true
+        intervalMs: 60000
+        maxDataPoints: 100
+        queryType: instant
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        conditions:
+        - type: query
+          evaluator:
+            type: gt
+            params:
+            - 10
+          operator:
+            type: and
+          query:
+            params:
+            - C
+          reducer:
+            params: []
+            type: last
+        intervalMs: 1000
+        maxDataPoints: 43200
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    annotations:
+      summary: '{{ $labels.container }} logged more than 10 errors in 30 minutes. Its app may be down, or its API key or account links may no longer work.'
+    labels:
+      severity: warning
+    isPaused: false
