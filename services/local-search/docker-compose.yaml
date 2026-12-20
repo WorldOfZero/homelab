@@ -102,8 +102,9 @@ configs:
       tags: [tag:local]
       name: SF Bay Ferry
       timezone: America/Los_Angeles
-      # A 511.org token allows 60 requests in an hour: the live data is read at most every 3 minutes, and only while searches come.
-      realtime_every: 3m
+      # A 511.org token allows 60 requests in an hour. Only while searches come, the departures are read at most every 5 minutes
+      # and the alerts every 15 (the default): 17 requests in an hour at most, with the timetable.
+      realtime_every: 5m
       feeds:
         - name: SF Bay Ferry
           static_url: https://api.511.org/transit/datafeeds?api_key={key}&operator_id=SB
@@ -116,7 +117,7 @@ configs:
 services:
   alamo-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-alamo:0.0.159
+    image: ghcr.io/worldofzero/taildash-search-alamo:0.0.164
     container_name: taildash-search-alamo
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -142,7 +143,7 @@ services:
 
   jls-events-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-events:0.0.159
+    image: ghcr.io/worldofzero/taildash-search-events:0.0.164
     container_name: taildash-search-jls-events
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -169,7 +170,7 @@ services:
 
   markets-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-events:0.0.159
+    image: ghcr.io/worldofzero/taildash-search-events:0.0.164
     container_name: taildash-search-markets
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -195,7 +196,7 @@ services:
 
   voxbody-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-events:0.0.159
+    image: ghcr.io/worldofzero/taildash-search-events:0.0.164
     container_name: taildash-search-voxbody
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -221,7 +222,7 @@ services:
 
   bart-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-transit:0.0.159
+    image: ghcr.io/worldofzero/taildash-search-transit:0.0.164
     container_name: taildash-search-bart
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -247,7 +248,7 @@ services:
 
   ferry-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-transit:0.0.159
+    image: ghcr.io/worldofzero/taildash-search-transit:0.0.164
     container_name: taildash-search-ferry
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:

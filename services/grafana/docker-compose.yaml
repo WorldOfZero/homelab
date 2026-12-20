@@ -792,7 +792,7 @@ services:
   # Taildash search for Grafana (see the config taildash-search above). Its own tailnet node, not behind the sidecar
   taildash-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-grafana:0.0.159
+    image: ghcr.io/worldofzero/taildash-search-grafana:0.0.164
     container_name: taildash-search-grafana
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
