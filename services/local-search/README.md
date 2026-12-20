@@ -6,7 +6,7 @@ Taildash search providers of local, public data: things to do near home, not app
 |---|---|---|
 | Alamo Drafthouse | `alamo-search` | The films and the next showings of the Bay Area cinemas (`market: sf`): `dune`, `!showtime date:saturday`, `new mission`. |
 | Jack London Square | `jls-events-search` | The events board of jacklondonsquare.com: `!event date:saturday`, `santa`. |
-| Oakland farmers markets | `markets-search` | The days and hours of the Jack London Square, Grand Lake and Old Oakland markets, from the config: `!market`, `market date:sunday`. Check them each season and add the closed days to `exceptions`. |
+| Oakland farmers markets | `markets-search` | The days and hours of the Jack London Square, Grand Lake and Old Oakland markets, from the config: `!market`, `market date:sunday`. Check them each season and add the closed days to `exceptions`. It also has yearly events on fixed dates under `dated`, such as KublaCon (`kublacon`, `!event date:2027-05-29`); check those dates each year. |
 | Vox | `voxbody-search` | The classes and events of Voxbody Studio, from its Tockify iCal feed: `!event voxbody`, `yoga date:+1week`. |
 | BART | `bart-search` | The next trains at a station, live, and the timetable of a day: `12th st`, `bart lake merritt`, `!train date:saturday`. Set `home_stops` to list your stations with no words. |
 | SF Bay Ferry | `ferry-search` | The next ferries at a terminal, live, and the timetable of a day, from 511.org: `oakland ferry`, `ferry building`, `!ferry date:saturday`. Needs a 511.org token. |

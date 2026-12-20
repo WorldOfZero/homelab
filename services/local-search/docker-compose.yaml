@@ -65,6 +65,15 @@ configs:
           weekdays: [fri]
           start: "08:00"
           end: "14:00"
+      # Yearly events on fixed dates, typed in from their sites. Check the dates each year.
+      dated:
+        - name: KublaCon Prime 2027
+          place: Hyatt Regency San Francisco Airport, 1333 Bayshore Highway, Burlingame
+          url: https://www.kublacon.com/
+          start: 2027-05-28
+          end: 2027-05-31
+          category: games
+          description: Board game convention, Memorial Day weekend.
   # Voxbody Studio: its Tockify calendar, an iCal feed.
   voxbody-search:
     content: &voxbody-search |
