@@ -20,7 +20,7 @@ configs:
       state_dir: /state
       app_url: https://paste.comet-stork.ts.net
       tags: [tag:tools]
-      time_zone: America/Los_Angeles # The TZ of tclip: it writes the times of the pastes in this zone
+      timezone: America/Los_Angeles # The TZ of tclip: it writes the times of the pastes in this zone
 
 services:
   application:
@@ -54,7 +54,7 @@ services:
   # Taildash search for this app (see the config taildash-search above). Its own tailnet node, not behind the sidecar
   taildash-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-tclip:0.0.172
+    image: ghcr.io/worldofzero/taildash-search-tclip:0.0.177
     container_name: taildash-search-tclip
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
