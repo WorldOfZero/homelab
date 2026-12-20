@@ -51,7 +51,7 @@ services:
       - /mnt/Fast/Configuration/tailscale/state-gathio:/var/lib/tailscale
 
   db:
-    image: mongo:8.0
+    image: mongo:8.3
     container_name: gathio_db
     restart: unless-stopped
     volumes:
@@ -66,7 +66,7 @@ services:
 
   # A dump at each start and then each day. It keeps the dumps of 14 days
   backup:
-    image: mongo:8.0
+    image: mongo:8.3
     container_name: gathio_db_backup
     init: true
     restart: unless-stopped
