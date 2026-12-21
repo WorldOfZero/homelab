@@ -1,22 +1,58 @@
 # Checks each change before Portainer deploys it. Renovate merges its patch updates only when this passes.
+#
+# To save Actions minutes:
+# - It runs only when a file that deploys or that the checks read changes.
+# - A push of a Renovate pull request that merged is not checked again: the pull request was checked.
+# - A newer run of the same branch or pull request cancels the older one.
+# - The tool images (promtool, loki, ...) are pulled only when the grafana stack changes.
 name: validate
 
 on:
   pull_request:
+    paths:
+      - "services/**"
+      - "scripts/**"
+      - "ENVIRONMENT.md"
+      - "renovate.json"
+      - ".github/workflows/validate.yaml"
   push:
     branches: [main]
+    paths:
+      - "services/**"
+      - "scripts/**"
+      - "ENVIRONMENT.md"
+      - "renovate.json"
+      - ".github/workflows/validate.yaml"
 
 permissions:
   contents: read
 
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
+    if: github.event_name != 'push' || github.event.head_commit.author.name != 'renovate[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: hustcer/setup-nu@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
         with:
           version: "0.115.1"
+      - name: Did the grafana stack change?
+        id: grafana
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        # With no base to compare (a new branch, a forced push), check everything.
+        run: |
+          if [ -n "$BASE" ] && git cat-file -e "$BASE^{commit}" 2>/dev/null && git diff --quiet "$BASE" HEAD -- services/grafana scripts; then
+            echo "tools=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "tools=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Compose files, images, ENVIRONMENT.md, dashboards, alerts and telemetry configs
-        run: nu scripts/validate.nu
+        run: nu scripts/validate.nu ${{ steps.grafana.outputs.tools == 'false' && '--no-tools' || '' }}

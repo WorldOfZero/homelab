@@ -6,13 +6,17 @@
   "dependencyDashboard": true,
   "packageRules": [
     {
-      "description": "Patch updates and digest refreshes deploy themselves once the validate workflow passes. Minor and major updates wait for review.",
+      "description": "Patch updates and digest refreshes deploy themselves once the validate workflow passes. Minor and major updates wait for review. To save Actions minutes, they come as one pull request a week, and Renovate rebases a pull request only when it conflicts.",
       "matchUpdateTypes": [
         "patch",
         "digest"
       ],
       "automerge": true,
-      "automergeType": "pr"
+      "automergeType": "pr",
+      "groupName": "patch and digest updates",
+      "schedule": [
+        "* 0-5 * * 1"
+      ]
     },
     {
       "description": "hotio tags are release-<app version>, for example release-4.0.20.3014, and hotio rebuilds them in place when its base image changes. The images are pinned by digest, and the digest refreshes and the rare new app versions come as one grouped pull request on the first day of the month.",
@@ -54,5 +58,6 @@
       ],
       "groupName": "taildash"
     }
-  ]
+  ],
+  "rebaseWhen": "conflicted"
 }
