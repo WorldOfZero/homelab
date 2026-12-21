@@ -175,7 +175,7 @@ services:
   # Taildash search for this app (see the config taildash-search above). Its own tailnet node, not behind the sidecar
   taildash-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-tandoor:0.0.202
+    image: ghcr.io/worldofzero/taildash-search-tandoor:0.0.216
     container_name: taildash-search-tandoor
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
