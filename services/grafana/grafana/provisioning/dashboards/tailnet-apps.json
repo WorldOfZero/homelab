@@ -1,7 +1,7 @@
 {
   "uid": "tailnet-apps",
   "title": "Tailnet Apps",
-  "description": "The apps on the tailnet as TailDash sees them, and the problems in the logs that kept apps and search providers from working: nodes that cannot join, state folders with the wrong owner, databases that cannot open, and a TailDash that cannot use the Tailscale API.",
+  "description": "The apps on the tailnet as TailDash sees them, and the problems in the logs that kept apps from working: nodes that cannot join, state folders with the wrong owner, databases that cannot open, and a TailDash that cannot use the Tailscale API. The search providers are on the TailDash dashboard.",
   "tags": [
     "homelab",
     "tailnet",
@@ -10,7 +10,7 @@
   "editable": false,
   "graphTooltip": 1,
   "schemaVersion": 41,
-  "version": 2,
+  "version": 3,
   "refresh": "1m",
   "time": {
     "from": "now-6h",
@@ -36,6 +36,18 @@
       "icon": "external link",
       "tooltip": "",
       "url": ""
+    },
+    {
+      "title": "TailDash",
+      "type": "link",
+      "url": "/d/taildash",
+      "icon": "dashboard",
+      "keepTime": true,
+      "targetBlank": false,
+      "tooltip": "",
+      "tags": [],
+      "asDropdown": false,
+      "includeVars": false
     }
   ],
   "templating": {
@@ -624,7 +636,7 @@
     {
       "id": 11,
       "type": "row",
-      "title": "Search providers",
+      "title": "Probe times",
       "collapsed": false,
       "gridPos": {
         "h": 1,
@@ -633,334 +645,6 @@
         "y": 36
       },
       "panels": []
-    },
-    {
-      "id": 12,
-      "type": "timeseries",
-      "title": "Errors by provider",
-      "datasource": {
-        "type": "loki",
-        "uid": "${loki}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 37
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${loki}"
-          },
-          "expr": "sum by (container) (count_over_time({container=~\"taildash-search-.+\"} |~ \" (search|link): \" != \"context canceled\" [$__interval]))",
-          "legendFormat": "{{container}}",
-          "refId": "A",
-          "queryType": "range"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short",
-          "custom": {
-            "drawStyle": "bars",
-            "fillOpacity": 80,
-            "stacking": {
-              "mode": "normal"
-            }
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      }
-    },
-    {
-      "id": 13,
-      "type": "logs",
-      "title": "Provider logs",
-      "datasource": {
-        "type": "loki",
-        "uid": "${loki}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 37
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "loki",
-            "uid": "${loki}"
-          },
-          "expr": "{container=~\"taildash-search-.+\"} != \"context canceled\"",
-          "refId": "A",
-          "queryType": "range"
-        }
-      ],
-      "options": {
-        "showTime": true,
-        "wrapLogMessage": true,
-        "sortOrder": "Descending",
-        "enableLogDetails": true,
-        "dedupStrategy": "none"
-      }
-    },
-    {
-      "id": 14,
-      "type": "row",
-      "title": "Search and probe times",
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 45
-      },
-      "panels": []
-    },
-    {
-      "id": 15,
-      "type": "timeseries",
-      "title": "First result, by provider",
-      "description": "Average time from the browser sending a search to the first result of each provider. The browsers of the viewers measure it.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${prometheus}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 46
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${prometheus}"
-          },
-          "expr": "sum by (provider) (rate(taildash_search_first_result_seconds_sum[$__rate_interval])) / sum by (provider) (rate(taildash_search_first_result_seconds_count[$__rate_interval]))",
-          "legendFormat": "{{provider}}",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "spanNulls": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "mean",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 16,
-      "type": "timeseries",
-      "title": "Search complete, by provider",
-      "description": "Average time until each provider finished its answer. Searches that a new query replaced are not counted.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${prometheus}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 46
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${prometheus}"
-          },
-          "expr": "sum by (provider) (rate(taildash_search_complete_seconds_sum[$__rate_interval])) / sum by (provider) (rate(taildash_search_complete_seconds_count[$__rate_interval]))",
-          "legendFormat": "{{provider}}",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "spanNulls": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "mean",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 17,
-      "type": "timeseries",
-      "title": "Whole search and p95",
-      "description": "The time until the last provider answered, and the p95 of the first result of each provider.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${prometheus}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 0,
-        "y": 54
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${prometheus}"
-          },
-          "expr": "sum(rate(taildash_search_all_complete_seconds_sum[$__rate_interval])) / sum(rate(taildash_search_all_complete_seconds_count[$__rate_interval]))",
-          "legendFormat": "all providers, average",
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${prometheus}"
-          },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(taildash_search_all_complete_seconds_bucket[$__rate_interval])))",
-          "legendFormat": "all providers, p95",
-          "refId": "B"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${prometheus}"
-          },
-          "expr": "histogram_quantile(0.95, sum by (provider, le) (rate(taildash_search_first_result_seconds_bucket[$__rate_interval])))",
-          "legendFormat": "first result p95: {{provider}}",
-          "refId": "C"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "spanNulls": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "mean",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 18,
-      "type": "timeseries",
-      "title": "Failed searches, by provider",
-      "description": "The share of searches of each provider that ended with an error or a timeout. Searches that a new query replaced are not counted.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${prometheus}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 54
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${prometheus}"
-          },
-          "expr": "sum by (provider) (rate(taildash_search_outcomes_total{outcome=~\"error|timeout\"}[$__rate_interval])) / sum by (provider) (rate(taildash_search_outcomes_total{outcome!=\"aborted\"}[$__rate_interval]))",
-          "legendFormat": "{{provider}}",
-          "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "percentunit",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "spanNulls": true
-          },
-          "min": 0,
-          "max": 1
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "mean",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
     },
     {
       "id": 19,
@@ -973,9 +657,9 @@
       },
       "gridPos": {
         "h": 8,
-        "w": 12,
+        "w": 24,
         "x": 0,
-        "y": 62
+        "y": 37
       },
       "targets": [
         {
@@ -986,68 +670,6 @@
           "expr": "sum by (app) (rate(taildash_app_probe_seconds_sum[$__rate_interval])) / sum by (app) (rate(taildash_app_probe_seconds_count[$__rate_interval]))",
           "legendFormat": "{{app}}",
           "refId": "A"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s",
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "spanNulls": true
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "right",
-          "calcs": [
-            "mean",
-            "max"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      }
-    },
-    {
-      "id": 20,
-      "type": "timeseries",
-      "title": "Provider meta fetch",
-      "description": "Average time of the dashboard reading the meta of each provider, and its errors.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "${prometheus}"
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 12,
-        "x": 12,
-        "y": 62
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${prometheus}"
-          },
-          "expr": "sum by (provider) (rate(taildash_search_meta_seconds_sum[$__rate_interval])) / sum by (provider) (rate(taildash_search_meta_seconds_count[$__rate_interval]))",
-          "legendFormat": "{{provider}}",
-          "refId": "A"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${prometheus}"
-          },
-          "expr": "sum by (provider) (rate(taildash_search_meta_fetches_total{outcome=\"error\"}[$__rate_interval]))",
-          "legendFormat": "errors/s: {{provider}}",
-          "refId": "B"
         }
       ],
       "fieldConfig": {
