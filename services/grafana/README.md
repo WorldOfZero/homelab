@@ -280,3 +280,18 @@ First deploy:
 2. In Grafana, make a service account with the Viewer role, and a token for it. Put the token in `/mnt/Fast/Configuration/grafana/taildash-search-secrets/token`, owned by `65532` with mode `600`.
 3. Make the state folder: `sudo install -d -o 65532 -g 65532 -m 700 /mnt/Fast/Configuration/grafana/taildash-search`.
 4. Make an auth key with the tags `tag:provides-search` and `tag:grafana`. Set it as `TAILDASH_SEARCH_AUTHKEY` in the Portainer stack variables. Remove the auth key after the first start.
+
+## Image renderer
+
+The `renderer` service renders panels as PNG images for Grafana (`grafana/grafana-image-renderer`, a headless
+Chromium). Taildash search uses it to show the graph of an alert rule; with no renderer, alert results have no
+picture. Only Grafana calls it: it has no port on the host, and each call carries `GRAFANA_RENDERER_TOKEN`.
+
+Set `GRAFANA_RENDERER_TOKEN` in the Portainer stack variables before the deploy, to a long random value of letters and
+digits. Make it on the NAS without it landing in the shell history:
+
+```
+tr -dc A-Za-z0-9 </dev/urandom | head -c 40; echo
+```
+
+Check it after a deploy: in Grafana, a panel's menu has **Share → Link → Direct link rendered image**.

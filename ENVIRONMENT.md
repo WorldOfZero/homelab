@@ -99,6 +99,7 @@ retention (the image's own defaults). See Improvements.md §14.
 |---|---|---|---|
 | `GRAFANA_OIDC_CLIENT_ID` | `grafana` — the tsidp client | No | Portainer |
 | `GRAFANA_OIDC_CLIENT_SECRET` | `grafana` — the tsidp client | Yes | Portainer (secret) |
+| `GRAFANA_RENDERER_TOKEN` | `grafana` — the token between Grafana and its image renderer, any long random A-Za-z0-9 | Yes | Portainer (secret) |
 
 ## Media metrics exporters
 

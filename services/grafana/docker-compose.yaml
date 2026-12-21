@@ -605,8 +605,23 @@ services:
       # group:grafana-* group. A user in no group cannot log in. See README.md.
       - "GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH=contains(groups || `[]`, 'grafana-admins') && 'Admin' || contains(groups || `[]`, 'grafana-editors') && 'Editor' || contains(groups || `[]`, 'grafana-viewers') && 'Viewer'"
       - GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_STRICT=true
+      # Panels as images, through the renderer below: Taildash search shows the graph of an alert rule. Grafana runs
+      # in the network of the tailscale service, so the renderer calls it back at tailscale:3000.
+      - GF_RENDERING_SERVER_URL=http://renderer:8081/render
+      - GF_RENDERING_CALLBACK_URL=http://tailscale:3000/
+      - GF_RENDERING_RENDERER_TOKEN=${GRAFANA_RENDERER_TOKEN:?Set GRAFANA_RENDERER_TOKEN in the Portainer stack variables (A-Za-z0-9 only)}
     volumes:
       - '/mnt/Fast/Configuration/grafana/data:/var/lib/grafana:rw'
+    logging: *logging-config
+
+  # Renders panels as PNG for Grafana, in a headless Chromium. Only Grafana calls it, with the token; it has no port
+  # on the host.
+  renderer:
+    image: grafana/grafana-image-renderer:v5.12.15
+    restart: unless-stopped
+    environment:
+      - AUTH_TOKEN=${GRAFANA_RENDERER_TOKEN:?Set GRAFANA_RENDERER_TOKEN in the Portainer stack variables (A-Za-z0-9 only)}
+    mem_limit: 1g
     logging: *logging-config
 
   loki:
