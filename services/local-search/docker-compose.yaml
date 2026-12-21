@@ -21,6 +21,22 @@ configs:
       state_dir: /state
       tags: [tag:local]
       market: sf
+  # Weather: the forecast, the hours and the alerts of Oakland and San Francisco, from the National Weather Service (api.weather.gov).
+  weather-search:
+    content: &weather-search |
+      hostname: weather-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      timezone: America/Los_Angeles
+      tags: [tag:local]
+      units: fahrenheit
+      places:
+        - name: Oakland
+          lat: 37.8043
+          lon: -122.2711
+        - name: San Francisco
+          lat: 37.7798
+          lon: -122.4139
   # Jack London Square: the events board of jacklondonsquare.com, from the Mall Maverick API of the site.
   jls-events-search:
     content: &jls-events-search |
@@ -143,6 +159,31 @@ configs:
           url_file: /secrets/tea
 
 services:
+  weather-search:
+    image: ghcr.io/worldofzero/taildash-search-weather:0.0.244
+    container_name: taildash-search-weather
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *weather-search # Recreates the container when the config changes
+    networks:
+      - default # Reaches api.weather.gov
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key; the node keeps its state after that. The key must allow
+      # tag:provides-search and tag:local
+      - TS_AUTHKEY=${TAILDASH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/local-search/weather:/state # The node state
+    configs:
+      - source: weather-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
   alamo-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
     image: ghcr.io/worldofzero/taildash-search-alamo:0.0.217
