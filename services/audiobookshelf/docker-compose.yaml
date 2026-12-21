@@ -37,7 +37,7 @@ services:
     environment:
       - TZ=America/Los_Angeles
     volumes:
-      - /mnt/Vault/Media/Audiobooks:/audiobooks
+      - /mnt/Vault/Media/EBooks/Audiobooks:/audiobooks
       - /mnt/Vault/Media/Podcasts:/podcasts
       - /mnt/Fast/Configuration/audiobookshelf/config:/config # SQLite database
       - /mnt/Fast/Configuration/audiobookshelf/metadata:/metadata # Covers, cache and the app's own backups

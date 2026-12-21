@@ -5,7 +5,7 @@
 ## First deploy
 
 1. In the TrueNAS UI, create the datasets or folders below. Do not create them with `zfs create`.
-   - `/mnt/Vault/Media/Audiobooks` and `/mnt/Vault/Media/Podcasts` for the media.
+   - `/mnt/Vault/Media/EBooks/Audiobooks` and `/mnt/Vault/Media/Podcasts` for the media.
    - `/mnt/Fast/Configuration/audiobookshelf/config` and `/mnt/Fast/Configuration/audiobookshelf/metadata`.
    - `/mnt/Fast/Configuration/tailscale/state-audiobookshelf`.
 2. Add the stack in Portainer from `services/audiobookshelf/docker-compose.yaml`, with the shared `TS_AUTHKEY` variable.
