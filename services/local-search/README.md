@@ -1,6 +1,6 @@
 # Local search
 
-Taildash search providers of local, public data: things to do near home, not apps of this homelab. Each data source is its own provider, with its own container and tailnet node, so a source can be added, changed or removed alone. They read public sites on the internet, link no account, and hold no secret of a viewer. Every tailnet member can search them (`tag:local`).
+Taildash search providers of local, public data: things to do near home, not apps of this homelab. Each data source is its own provider, with its own container and tailnet node, so a source can be added, changed or removed alone. They read public sites on the internet, link no account, and hold no secret of a viewer. Every tailnet member can search them (`tag:local`), except Google Maps.
 
 | Provider | Node | Searches |
 |---|---|---|
@@ -9,6 +9,7 @@ Taildash search providers of local, public data: things to do near home, not app
 | Oakland farmers markets | `markets-search` | The days and hours of the Jack London Square, Grand Lake and Old Oakland markets, from the config: `!market`, `market date:sunday`. Check them each season and add the closed days to `exceptions`. It also has yearly events on fixed dates under `dated`, such as KublaCon (`kublacon`, `!event date:2027-05-29`); check those dates each year. |
 | Vox | `voxbody-search` | The classes and events of Voxbody Studio, from its Tockify iCal feed: `!event voxbody`, `yoga date:+1week`. |
 | BART | `bart-search` | The next trains at a station, live, and the timetable of a day: `12th st`, `bart lake merritt`, `!train date:saturday`. Set `home_stops` to list your stations with no words. |
+| Google Maps | `gmaps-search` | The places of saved lists of Google Maps: `!place`, `ramen at:oakland`. Only Sam and the partners can search it (`tag:places`), because the lists are private. Each share link is a secret file. |
 | SF Bay Ferry | `ferry-search` | The next ferries at a terminal, live, and the timetable of a day, from 511.org: `oakland ferry`, `ferry building`, `!ferry date:saturday`. Needs a 511.org token. |
 
 None of them sends the words of a search to the internet: each reads its whole source on a timer and searches its own copy.
@@ -44,6 +45,32 @@ None of them sends the words of a search to the internet: each reads its whole s
 4. Create the stack: `nu scripts/portainer-sync.nu create local-search`.
 
 After the first start, the admin page of Taildash lists each provider under Search providers.
+
+## Google Maps lists
+
+`gmaps-search` reads saved lists of Google Maps. Anyone with the share link of a list can read it, so the links live in secret files on minerva, never in this repo. Only Sam and the partners can search it: its node has `tag:places`, granted to `group:places-users` and `group:partners` in homelab-private.
+
+1. Merge the tailnet policy in homelab-private that adds `tag:places` (bookmark `samw/places-tag`).
+2. Make the state folder and the folder of the links. The state keeps a copy of each list with its link, so both are private:
+
+   ```sh
+   cd /mnt/Fast/Configuration
+   sudo install -d -o 65532 -g 65532 -m 700 local-search/gmaps local-search/secrets/gmaps
+   ```
+
+3. For each list in the config, put its share link in the file of its `url_file`: `vegan`, `gluten-free`, `food` and `tea`. In Google Maps, open the list, select **Share**, and copy the link. The loop asks for each link, and keeps it out of the history:
+
+   ```sh
+   for f in vegan gluten-free food tea; do
+     read -rs "LINK?Share link of $f: "; echo
+     printf '%s' "$LINK" | sudo tee local-search/secrets/gmaps/$f >/dev/null; unset LINK
+     sudo chown 65532:65532 local-search/secrets/gmaps/$f; sudo chmod 400 local-search/secrets/gmaps/$f
+   done
+   ```
+
+   To add a list, add `- name: <name>` and `url_file: /secrets/<file>` to `gmaps-search` in `docker-compose.yaml`, and its file here.
+4. Make an auth key with the tags `tag:provides-search` and `tag:places`, not `tag:local`. Set it as `TAILDASH_SEARCH_PLACES_AUTHKEY` under `local-search` in the values file, with `nu scripts/portainer-sync.nu config edit local-search`.
+5. Redeploy: `nu scripts/portainer-sync.nu redeploy local-search`. The log says `gmaps: list "Vegan" ...` only when a list fails, and never shows a link.
 
 ## Add a provider
 
