@@ -101,6 +101,11 @@ services:
       - POSTGRES_DB=$POSTGRES_DB
       - SOCIAL_PROVIDERS=allauth.socialaccount.providers.openid_connect
       - SOCIALACCOUNT_PROVIDERS=${TANDOOR_SOCIALACCOUNT_PROVIDERS:?Set TANDOOR_SOCIALACCOUNT_PROVIDERS in the Portainer stack variables}
+      # A new user who signs in with tsidp joins the space with this ID (the home
+      # space, the first one made) in the group "user": they can read and edit
+      # recipes, but not change the space. Use "guest" for read-only.
+      - SOCIAL_DEFAULT_ACCESS=1
+      - SOCIAL_DEFAULT_GROUP=user
     volumes:
       - /mnt/Fast/Configuration/tandoor/staticfiles:/opt/recipes/staticfiles
       - /mnt/Fast/Configuration/tandoor/mediafiles:/opt/recipes/mediafiles
