@@ -688,7 +688,7 @@ services:
 
   # Reads top music for the last month. Roon sends its plays to last.fm.
   lastfm-exporter:
-    image: python:3.13-alpine3.24
+    image: python:3.15-alpine3.24
     labels:
       # Changes the service when the config changes, so that a Git update recreates the container.
       config-content: *lastfm-exporter
@@ -739,7 +739,7 @@ services:
 
   # cAdvisor does not report Docker health, restart counts or OOM kills. Only GET calls use the socket.
   docker-state-exporter:
-    image: python:3.13-alpine3.24
+    image: python:3.15-alpine3.24
     labels:
       # Changes the service when the config changes, so that a Git update recreates the container.
       config-content: *docker-state-exporter

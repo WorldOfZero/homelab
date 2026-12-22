@@ -274,7 +274,7 @@ services:
 
   # Copies the flights of each person in ADVENTURELOG_SYNC_KEYS from AirTrail, one way
   airtrail-sync:
-    image: python:3.13-slim
+    image: python:3.15-slim
     container_name: adventurelog-airtrail-sync
     network_mode: service:tailscale # Reaches AirTrail through tailnet-local
     user: "65534:65534"

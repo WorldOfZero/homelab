@@ -232,7 +232,7 @@ services:
 
   # Builds the taildash.json files from Prometheus. See x-taildash-status above.
   status:
-    image: python:3.13-alpine3.24
+    image: python:3.15-alpine3.24
     container_name: taildash-status # The sidecars proxy to this name on tailnet-local
     user: "65534:65534"
     networks:
