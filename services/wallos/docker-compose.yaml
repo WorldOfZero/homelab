@@ -32,6 +32,10 @@ services:
     container_name: app-wallos
     environment:
       - TZ=America/Los_Angeles
+      # The OIDC sign-in with tsidp is set in the admin page. Wallos refuses OIDC endpoints on private and CGNAT
+      # addresses (every tailnet address is 100.64.0.0/10) unless the host is allowlisted. This overrides the
+      # allowlist of the admin page's Security Settings
+      - SSRF_ALLOWLIST=idp.comet-stork.ts.net
     volumes:
       - /mnt/Fast/Configuration/wallos/db:/var/www/html/db
       - /mnt/Fast/Configuration/wallos/logos:/var/www/html/images/uploads/logos
