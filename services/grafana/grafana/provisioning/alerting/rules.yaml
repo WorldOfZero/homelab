@@ -10,7 +10,7 @@ groups:
   rules:
   - uid: container-unhealthy
     title: Container unhealthy
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: container-health
     panelId: 11
     condition: C
@@ -56,13 +56,15 @@ groups:
     execErrState: Error
     for: 15m
     annotations:
+      __dashboardUid__: container-health
+      __panelId__: '11'
       summary: '{{ $labels.name }} failed its health check for 15 minutes.'
     labels:
       severity: warning
     isPaused: false
   - uid: container-crash-loop
     title: Container crash loop
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: container-health
     panelId: 19
     condition: C
@@ -108,13 +110,15 @@ groups:
     execErrState: Error
     for: 5m
     annotations:
+      __dashboardUid__: container-health
+      __panelId__: '19'
       summary: '{{ $labels.name }} started more than 2 times in 15 minutes.'
     labels:
       severity: critical
     isPaused: false
   - uid: container-high-cpu
     title: Container high CPU
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: container-health
     panelId: 13
     condition: C
@@ -160,13 +164,15 @@ groups:
     execErrState: Error
     for: 1h
     annotations:
+      __dashboardUid__: container-health
+      __panelId__: '13'
       summary: '{{ $labels.name }} used more than 4 CPU cores for 1 hour. Check it for an unwanted process.'
     labels:
       severity: warning
     isPaused: false
   - uid: host-high-cpu
     title: Host high CPU
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: container-health
     panelId: 22
     condition: C
@@ -212,13 +218,15 @@ groups:
     execErrState: Error
     for: 30m
     annotations:
+      __dashboardUid__: container-health
+      __panelId__: '22'
       summary: minerva used more than 50% of its CPU for 30 minutes.
     labels:
       severity: warning
     isPaused: false
   - uid: jellyfin-derp
     title: Jellyfin stream uses DERP
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: media-stack
     panelId: 2143
     condition: C
@@ -264,13 +272,15 @@ groups:
     execErrState: Error
     for: 3m
     annotations:
+      __dashboardUid__: media-stack
+      __panelId__: '2143'
       summary: Jellyfin sends {{ humanize $values.A.Value }}B/s through a DERP relay during a stream
     labels:
       severity: warning
     isPaused: false
   - uid: disk-space-vault
     title: Vault is low on space
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: storage-backups
     panelId: 12
     condition: C
@@ -316,13 +326,15 @@ groups:
     execErrState: Error
     for: 15m
     annotations:
+      __dashboardUid__: storage-backups
+      __panelId__: '12'
       summary: Vault has less than 2 TB free.
     labels:
       severity: warning
     isPaused: false
   - uid: disk-space-fast
     title: Fast is low on space
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: storage-backups
     panelId: 12
     condition: C
@@ -368,13 +380,15 @@ groups:
     execErrState: Error
     for: 15m
     annotations:
+      __dashboardUid__: storage-backups
+      __panelId__: '12'
       summary: Fast has less than 100 GB free. Roon and all application data use this pool.
     labels:
       severity: critical
     isPaused: false
   - uid: disk-space-telemetry
     title: Telemetry is low on space
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: storage-backups
     panelId: 12
     condition: C
@@ -420,13 +434,15 @@ groups:
     execErrState: Error
     for: 15m
     annotations:
+      __dashboardUid__: storage-backups
+      __panelId__: '12'
       summary: Fast/Telemetry has less than 10 GB free. Logs and metrics can stop.
     labels:
       severity: warning
     isPaused: false
   - uid: disk-space-boot
     title: boot-pool is low on space
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: container-health
     panelId: 26
     condition: C
@@ -472,13 +488,15 @@ groups:
     execErrState: Error
     for: 15m
     annotations:
+      __dashboardUid__: container-health
+      __panelId__: '26'
       summary: boot-pool has less than 20 GB free.
     labels:
       severity: critical
     isPaused: false
   - uid: backup-flights
     title: Flights backup is old
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: storage-backups
     panelId: 21
     condition: C
@@ -524,13 +542,15 @@ groups:
     execErrState: Error
     for: 10m
     annotations:
+      __dashboardUid__: storage-backups
+      __panelId__: '21'
       summary: Flights has no successful backup in the last 26 hours. The job runs each day.
     labels:
       severity: warning
     isPaused: false
   - uid: backup-tandoor
     title: Tandoor backup is old
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: storage-backups
     panelId: 21
     condition: C
@@ -576,13 +596,15 @@ groups:
     execErrState: Error
     for: 10m
     annotations:
+      __dashboardUid__: storage-backups
+      __panelId__: '21'
       summary: Tandoor has no successful backup in the last 26 hours. The job runs each day.
     labels:
       severity: warning
     isPaused: false
   - uid: backup-movie-night
     title: Movie Night backup is old
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: storage-backups
     panelId: 21
     condition: C
@@ -628,13 +650,15 @@ groups:
     execErrState: Error
     for: 10m
     annotations:
+      __dashboardUid__: storage-backups
+      __panelId__: '21'
       summary: Movie Night has no successful backup in the last 26 hours. The job runs each day.
     labels:
       severity: warning
     isPaused: false
   - uid: backup-kavita
     title: Kavita backup is old
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: storage-backups
     panelId: 21
     condition: C
@@ -680,6 +704,8 @@ groups:
     execErrState: Error
     for: 10m
     annotations:
+      __dashboardUid__: storage-backups
+      __panelId__: '21'
       summary: Kavita has no successful backup in the last 26 hours. The job runs each day.
     labels:
       severity: warning
@@ -688,7 +714,7 @@ groups:
   # containers, so nothing else shows it: Tandoor failed this way for a month in 2026-11.
   - uid: portainer-deploy-failed
     title: Portainer cannot deploy a stack
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: tailnet-apps
     panelId: 9
     condition: C
@@ -734,13 +760,15 @@ groups:
     execErrState: Error
     for: 15m
     annotations:
+      __dashboardUid__: tailnet-apps
+      __panelId__: '9'
       summary: 'Portainer failed to deploy stack {{ $labels.stack_id }} more than twice in 30 minutes. The stack keeps its old containers. See the Portainer logs, or run nu scripts/portainer-sync.nu plan.'
     labels:
       severity: warning
     isPaused: false
   - uid: tailnet-node-cannot-join
     title: Tailnet node cannot join
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: tailnet-apps
     panelId: 9
     condition: C
@@ -786,13 +814,15 @@ groups:
     execErrState: Error
     for: 10m
     annotations:
+      __dashboardUid__: tailnet-apps
+      __panelId__: '9'
       summary: '{{ $labels.container }} cannot join the tailnet. Its auth key is missing or used up, or does not allow the tags it asks for. Its log has the tag error or a login link.'
     labels:
       severity: warning
     isPaused: false
   - uid: state-permission-denied
     title: Container cannot open its state
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: tailnet-apps
     panelId: 9
     condition: C
@@ -838,13 +868,15 @@ groups:
     execErrState: Error
     for: 5m
     annotations:
+      __dashboardUid__: tailnet-apps
+      __panelId__: '9'
       summary: '{{ $labels.container }} gets permission denied on a file or folder. Give its state folder to the user the container runs as (65532 for the TailDash search providers).'
     labels:
       severity: warning
     isPaused: false
   - uid: database-cannot-open
     title: Database cannot open
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: tailnet-apps
     panelId: 9
     condition: C
@@ -890,13 +922,15 @@ groups:
     execErrState: Error
     for: 5m
     annotations:
+      __dashboardUid__: tailnet-apps
+      __panelId__: '9'
       summary: '{{ $labels.container }} cannot open its SQLite database. Its folder may be missing, not mounted, or owned by another user.'
     labels:
       severity: warning
     isPaused: false
   - uid: taildash-api-refused
     title: TailDash cannot use the Tailscale API
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: tailnet-apps
     panelId: 9
     condition: C
@@ -942,13 +976,15 @@ groups:
     execErrState: Error
     for: 5m
     annotations:
+      __dashboardUid__: tailnet-apps
+      __panelId__: '9'
       summary: 'TailDash cannot use its OAuth client. The secret files may be empty or wrong, the client may be deleted, or it lacks a scope. The admin page of dash shows the error; restart the stack after fixing the files.'
     labels:
       severity: warning
     isPaused: false
   - uid: taildash-refresh-stale
     title: TailDash has stopped refreshing
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: tailnet-apps
     panelId: 4
     condition: C
@@ -994,13 +1030,15 @@ groups:
     execErrState: Error
     for: 5m
     annotations:
+      __dashboardUid__: tailnet-apps
+      __panelId__: '4'
       summary: 'TailDash has not listed the tailnet for over 10 minutes, or Prometheus cannot read its metrics. New apps and status changes do not show on dash.'
     labels:
       severity: warning
     isPaused: false
   - uid: tailnet-app-down
     title: App down on the tailnet
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: tailnet-apps
     panelId: 6
     condition: C
@@ -1046,13 +1084,15 @@ groups:
     execErrState: Error
     for: 30m
     annotations:
+      __dashboardUid__: tailnet-apps
+      __panelId__: '6'
       summary: '{{ $labels.app }} has been down for 30 minutes, as TailDash sees it from the tailnet.'
     labels:
       severity: warning
     isPaused: false
   - uid: search-provider-errors
     title: Search provider fails
-    # The panel that search shows as the graph of this alert.
+    # The panel that search shows as the graph of this alert. Search reads the annotations below.
     dashboardUid: taildash
     panelId: 28
     condition: C
@@ -1098,6 +1138,8 @@ groups:
     execErrState: Error
     for: 5m
     annotations:
+      __dashboardUid__: taildash
+      __panelId__: '28'
       summary: '{{ $labels.container }} logged more than 10 errors in 30 minutes. Its app may be down, or its API key or account links may no longer work.'
     labels:
       severity: warning

@@ -297,5 +297,7 @@ tr -dc A-Za-z0-9 </dev/urandom | head -c 40; echo
 Check it after a deploy: in Grafana, a panel's menu has **Share → Link → Direct link rendered image**.
 
 Search shows the graph of an alert only when the rule names its panel: each rule in
-`grafana/provisioning/alerting/rules.yaml` has `dashboardUid` and `panelId`. Give a new rule the panel that shows what it
+`grafana/provisioning/alerting/rules.yaml` has `dashboardUid` and `panelId`, and the same values in the
+annotations `__dashboardUid__` and `__panelId__`. Search reads the annotations: Grafana's rules API does not return the
+two fields of a provisioned rule. Give a new rule the panel that shows what it
 watches; a rule with none has no graph in search.
