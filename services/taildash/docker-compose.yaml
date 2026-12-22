@@ -203,7 +203,7 @@ services:
   dash:
     # The version is the version of Taildash. Renovate updates it with all the Taildash search images in one pull
     # request, so the dashboard and the providers keep one version
-    image: ghcr.io/worldofzero/taildash:0.0.293
+    image: ghcr.io/worldofzero/taildash:0.0.294
     container_name: app-taildash
     user: "65532:65532" # The image's own non-root user - the state folder and secret files must be owned by it
     labels:
