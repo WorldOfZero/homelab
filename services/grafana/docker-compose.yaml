@@ -777,7 +777,7 @@ services:
     logging: *logging-config
 
   prometheus:
-    image: prom/prometheus:v3.15.1
+    image: prom/prometheus:v3.17.0
     labels:
       # Changes the service when the config changes, so that a Git update recreates the container.
       config-content: *prometheus-config
