@@ -161,7 +161,7 @@ configs:
 
 services:
   weather-search:
-    image: ghcr.io/worldofzero/taildash-search-weather:0.0.273
+    image: ghcr.io/worldofzero/taildash-search-weather:0.0.281
     container_name: taildash-search-weather
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -187,7 +187,7 @@ services:
 
   alamo-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-alamo:0.0.275
+    image: ghcr.io/worldofzero/taildash-search-alamo:0.0.279
     container_name: taildash-search-alamo
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -292,7 +292,7 @@ services:
 
   bart-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-transit:0.0.275
+    image: ghcr.io/worldofzero/taildash-search-transit:0.0.280
     container_name: taildash-search-bart
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -318,7 +318,7 @@ services:
 
   ferry-search:
     # The version is the version of Taildash. Renovate updates all the Taildash search images in one pull request
-    image: ghcr.io/worldofzero/taildash-search-transit:0.0.275
+    image: ghcr.io/worldofzero/taildash-search-transit:0.0.280
     container_name: taildash-search-ferry
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
