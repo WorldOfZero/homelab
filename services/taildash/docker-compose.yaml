@@ -203,7 +203,7 @@ services:
   dash:
     # The version is the version of Taildash. Renovate updates it with all the Taildash search images in one pull
     # request, so the dashboard and the providers keep one version
-    image: ghcr.io/worldofzero/taildash:0.0.288
+    image: ghcr.io/worldofzero/taildash:0.0.293
     container_name: app-taildash
     user: "65532:65532" # The image's own non-root user - the state folder and secret files must be owned by it
     labels:
@@ -271,7 +271,7 @@ services:
 
   # Taildash search of the containers (see the config docker-search above). Its own tailnet node
   docker-search:
-    image: ghcr.io/worldofzero/taildash-search-docker:0.0.285
+    image: ghcr.io/worldofzero/taildash-search-docker:0.0.293
     container_name: taildash-search-docker
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -299,7 +299,7 @@ services:
   # Taildash search of itch.io libraries (see the config itch-search above). Its own tailnet node. The itch.io
   # API keys of the people are in links.db in its state folder
   itch-search:
-    image: ghcr.io/worldofzero/taildash-search-itch:0.0.287
+    image: ghcr.io/worldofzero/taildash-search-itch:0.0.293
     container_name: taildash-search-itch
     user: "65532:65532"
     labels:
