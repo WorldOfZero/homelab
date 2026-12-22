@@ -271,7 +271,7 @@ services:
 
   # Taildash search of the containers (see the config docker-search above). Its own tailnet node
   docker-search:
-    image: ghcr.io/worldofzero/taildash-search-docker:0.0.293
+    image: ghcr.io/worldofzero/taildash-search-docker:0.0.300
     container_name: taildash-search-docker
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
     labels:
@@ -299,7 +299,7 @@ services:
   # Taildash search of itch.io libraries (see the config itch-search above). Its own tailnet node. The itch.io
   # API keys of the people are in links.db in its state folder
   itch-search:
-    image: ghcr.io/worldofzero/taildash-search-itch:0.0.293
+    image: ghcr.io/worldofzero/taildash-search-itch:0.0.300
     container_name: taildash-search-itch
     user: "65532:65532"
     labels:
