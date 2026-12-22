@@ -1,0 +1,59 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+configs:
+  ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:8095"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+
+services:
+  tailscale:
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-music-assistant
+    hostname: music-assistant
+    # Also on the LAN, so Music Assistant finds the speakers with mDNS and the speakers pull the streams from it.
+    # Jellyfin has no LAN port, so Music Assistant reaches it through this sidecar on the tailnet.
+    networks:
+      roon-lan:
+        ipv4_address: 192.168.1.214 # Outside the UniFi DHCP range; see README
+        mac_address: "02:52:4f:4f:4e:03" # Fixed, so UniFi tracks one client across container recreates; 02 = locally administered
+    labels:
+      homelab.probe.url: https://music-assistant.comet-stork.ts.net/
+      homelab.probe.app: music-assistant
+    volumes:
+      - /mnt/Fast/Configuration/tailscale/state-music-assistant:/var/lib/tailscale
+    logging: *logging-config
+
+  application:
+    image: ghcr.io/music-assistant/server:2.10.8
+    network_mode: service:tailscale # The LAN address, the tailnet, and Serve on 127.0.0.1:8095
+    container_name: app-music-assistant
+    environment:
+      TZ: America/Los_Angeles
+      LOG_LEVEL: info
+    volumes:
+      - /mnt/Fast/Configuration/music-assistant:/data
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging-config
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local
+  # The macvlan network of the Roon stack. Docker allows only one macvlan network on eno1, so this stack joins it.
+  roon-lan:
+    external: true
+    name: roon_roon-lan
