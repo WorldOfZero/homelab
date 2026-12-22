@@ -565,6 +565,16 @@
           "legendFormat": "Search errors",
           "refId": "E",
           "queryType": "range"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${loki}"
+          },
+          "expr": "sum(count_over_time({container=\"ix-portainer-portainer-1\"} |= \"failed to deploy a docker compose stack\" [$__interval]))",
+          "legendFormat": "Portainer deploy failed",
+          "refId": "F",
+          "queryType": "range"
         }
       ],
       "fieldConfig": {

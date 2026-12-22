@@ -10,6 +10,9 @@ groups:
   rules:
   - uid: container-unhealthy
     title: Container unhealthy
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: container-health
+    panelId: 11
     condition: C
     data:
     - refId: A
@@ -59,6 +62,9 @@ groups:
     isPaused: false
   - uid: container-crash-loop
     title: Container crash loop
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: container-health
+    panelId: 19
     condition: C
     data:
     - refId: A
@@ -108,6 +114,9 @@ groups:
     isPaused: false
   - uid: container-high-cpu
     title: Container high CPU
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: container-health
+    panelId: 13
     condition: C
     data:
     - refId: A
@@ -157,6 +166,9 @@ groups:
     isPaused: false
   - uid: host-high-cpu
     title: Host high CPU
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: container-health
+    panelId: 22
     condition: C
     data:
     - refId: A
@@ -206,6 +218,9 @@ groups:
     isPaused: false
   - uid: jellyfin-derp
     title: Jellyfin stream uses DERP
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: media-stack
+    panelId: 2143
     condition: C
     data:
     - refId: A
@@ -255,6 +270,9 @@ groups:
     isPaused: false
   - uid: disk-space-vault
     title: Vault is low on space
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: storage-backups
+    panelId: 12
     condition: C
     data:
     - refId: A
@@ -304,6 +322,9 @@ groups:
     isPaused: false
   - uid: disk-space-fast
     title: Fast is low on space
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: storage-backups
+    panelId: 12
     condition: C
     data:
     - refId: A
@@ -353,6 +374,9 @@ groups:
     isPaused: false
   - uid: disk-space-telemetry
     title: Telemetry is low on space
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: storage-backups
+    panelId: 12
     condition: C
     data:
     - refId: A
@@ -402,6 +426,9 @@ groups:
     isPaused: false
   - uid: disk-space-boot
     title: boot-pool is low on space
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: container-health
+    panelId: 26
     condition: C
     data:
     - refId: A
@@ -451,6 +478,9 @@ groups:
     isPaused: false
   - uid: backup-flights
     title: Flights backup is old
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: storage-backups
+    panelId: 21
     condition: C
     data:
     - refId: A
@@ -500,6 +530,9 @@ groups:
     isPaused: false
   - uid: backup-tandoor
     title: Tandoor backup is old
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: storage-backups
+    panelId: 21
     condition: C
     data:
     - refId: A
@@ -549,6 +582,9 @@ groups:
     isPaused: false
   - uid: backup-movie-night
     title: Movie Night backup is old
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: storage-backups
+    panelId: 21
     condition: C
     data:
     - refId: A
@@ -598,6 +634,9 @@ groups:
     isPaused: false
   - uid: backup-kavita
     title: Kavita backup is old
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: storage-backups
+    panelId: 21
     condition: C
     data:
     - refId: A
@@ -649,6 +688,9 @@ groups:
   # containers, so nothing else shows it: Tandoor failed this way for a month in 2026-11.
   - uid: portainer-deploy-failed
     title: Portainer cannot deploy a stack
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: tailnet-apps
+    panelId: 9
     condition: C
     data:
     - refId: A
@@ -698,6 +740,9 @@ groups:
     isPaused: false
   - uid: tailnet-node-cannot-join
     title: Tailnet node cannot join
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: tailnet-apps
+    panelId: 9
     condition: C
     data:
     - refId: A
@@ -747,6 +792,9 @@ groups:
     isPaused: false
   - uid: state-permission-denied
     title: Container cannot open its state
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: tailnet-apps
+    panelId: 9
     condition: C
     data:
     - refId: A
@@ -796,6 +844,9 @@ groups:
     isPaused: false
   - uid: database-cannot-open
     title: Database cannot open
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: tailnet-apps
+    panelId: 9
     condition: C
     data:
     - refId: A
@@ -845,6 +896,9 @@ groups:
     isPaused: false
   - uid: taildash-api-refused
     title: TailDash cannot use the Tailscale API
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: tailnet-apps
+    panelId: 9
     condition: C
     data:
     - refId: A
@@ -894,6 +948,9 @@ groups:
     isPaused: false
   - uid: taildash-refresh-stale
     title: TailDash has stopped refreshing
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: tailnet-apps
+    panelId: 4
     condition: C
     data:
     - refId: A
@@ -943,6 +1000,9 @@ groups:
     isPaused: false
   - uid: tailnet-app-down
     title: App down on the tailnet
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: tailnet-apps
+    panelId: 6
     condition: C
     data:
     - refId: A
@@ -992,6 +1052,9 @@ groups:
     isPaused: false
   - uid: search-provider-errors
     title: Search provider fails
+    # The panel that search shows as the graph of this alert.
+    dashboardUid: taildash
+    panelId: 28
     condition: C
     data:
     - refId: A
