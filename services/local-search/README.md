@@ -11,6 +11,7 @@ Taildash search providers of local, public data: things to do near home, not app
 | BART | `bart-search` | The next trains at a station, live, and the timetable of a day: `12th st`, `bart lake merritt`, `!train date:saturday`. Set `home_stops` to list your stations with no words. |
 | Google Maps | `gmaps-search` | The places of saved lists of Google Maps: `!place`, `ramen at:oakland`. Only Sam and the partners can search it (`tag:places`), because the lists are private. Each share link is a secret file. |
 | Weather | `weather-search` | The forecast of Oakland and San Francisco from the National Weather Service: today by the hour, the next days, and the alerts, with a picture of the sky: `weather`, `weather san francisco`, `!weather date:tomorrow`, `rain`. |
+| Planes overhead | `planes-search` | The planes in the air within 15 nautical miles of Oakland, from adsb.lol, on a large radar tile whose back lists the nearest planes and links each to globe.adsb.lol: `planes`, `!flight`, `cessna`, `ual1180`. Without a key it reads adsb.lol at most every 3 minutes and 450 times a day. |
 | SF Bay Ferry | `ferry-search` | The next ferries at a terminal, live, and the timetable of a day, from 511.org: `oakland ferry`, `ferry building`, `!ferry date:saturday`. Needs a 511.org token. |
 
 None of them sends the words of a search to the internet: each reads its whole source on a timer and searches its own copy.
@@ -22,7 +23,7 @@ None of them sends the words of a search to the internet: each reads its whole s
 
    ```sh
    cd /mnt/Fast/Configuration
-   sudo install -d -o 65532 -g 65532 -m 700 local-search/alamo local-search/jls-events local-search/markets local-search/voxbody local-search/bart local-search/ferry local-search/weather local-search/secrets
+   sudo install -d -o 65532 -g 65532 -m 700 local-search/alamo local-search/jls-events local-search/markets local-search/voxbody local-search/bart local-search/ferry local-search/weather local-search/planes local-search/secrets
    ```
 
    Then put the Mall Maverick key of Jack London Square in `local-search/secrets/mallmaverick_key`, readable by `65532`. The key is public: it is `API_KEY` in the script `https://jacklondonsquare.com/_nuxt/28e4fe9.js` that every visitor's browser loads (the file name changes when the site changes). Keep it out of this repo anyway:
