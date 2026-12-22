@@ -721,7 +721,7 @@ services:
 
   # Uses the sidecar network, so its probes follow the same path as a tailnet client.
   blackbox:
-    image: prom/blackbox-exporter:v0.29.1
+    image: prom/blackbox-exporter:v0.30.0
     labels:
       # Changes the service when the config changes, so that a Git update recreates the container.
       config-content: *blackbox-config
