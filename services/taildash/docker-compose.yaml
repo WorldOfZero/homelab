@@ -177,11 +177,33 @@ configs:
         movie-night:
           port: 8443 # The host listener. Port 443 is the guest page, which has no taildash.json
 
+  # Search of the containers of minerva. Only admins: the tailnet still has its allow-all grant, so allow_logins
+  # decides. Portainer is not on the tailnet, so a result opens the page of the container in the provider.
+  docker-search:
+    content: &docker-search |
+      hostname: docker-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      tags: [tag:docker]
+      docker_host: tcp://docker-proxy:2375
+      name: Docker on minerva
+      timezone: America/Los_Angeles
+      allow_logins: [runewake2@gmail.com]
+
+  # Search of the itch.io library of each person who connects an itch.io API key on the page of the provider.
+  itch-search:
+    content: &itch-search |
+      hostname: itch-search
+      dashboard_origin: https://dash.comet-stork.ts.net
+      state_dir: /state
+      tags: [tag:games]
+      timezone: America/Los_Angeles
+
 services:
   dash:
     # The version is the version of Taildash. Renovate updates it with all the Taildash search images in one pull
     # request, so the dashboard and the providers keep one version
-    image: ghcr.io/worldofzero/taildash:0.0.284
+    image: ghcr.io/worldofzero/taildash:0.0.285
     container_name: app-taildash
     user: "65532:65532" # The image's own non-root user - the state folder and secret files must be owned by it
     labels:
@@ -232,6 +254,71 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+    restart: unless-stopped
+    logging: *logging-config
+
+  # GET of the containers only, for docker-search. No port on the host, and only this stack's network reaches it
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:v0.5.0
+    container_name: taildash-docker-proxy
+    environment:
+      CONTAINERS: "1"
+      POST: "0"
+    volumes:
+      - '/var/run/docker.sock:/var/run/docker.sock:ro'
+    restart: unless-stopped
+    logging: *logging-config
+
+  # Taildash search of the containers (see the config docker-search above). Its own tailnet node
+  docker-search:
+    image: ghcr.io/worldofzero/taildash-search-docker:0.0.285
+    container_name: taildash-search-docker
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    labels:
+      config-content: *docker-search # Recreates the container when the config changes
+    depends_on:
+      - docker-proxy
+    networks:
+      - default
+      - tailnet-local # Shared with the Tailscale sidecars on this host, so tsnet finds a direct path
+    environment:
+      # Only the first start needs the auth key. The key must allow tag:provides-search and tag:docker
+      - TS_AUTHKEY=${DOCKER_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/taildash/docker-search:/state # The node state
+    configs:
+      - source: docker-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL # tsnet runs in userspace and needs no capabilities
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    logging: *logging-config
+
+  # Taildash search of itch.io libraries (see the config itch-search above). Its own tailnet node. The itch.io
+  # API keys of the people are in links.db in its state folder
+  itch-search:
+    image: ghcr.io/worldofzero/taildash-search-itch:0.0.285
+    container_name: taildash-search-itch
+    user: "65532:65532"
+    labels:
+      config-content: *itch-search
+    networks:
+      - default
+      - tailnet-local
+    environment:
+      # Only the first start needs the auth key. The key must allow tag:provides-search and tag:games
+      - TS_AUTHKEY=${ITCH_SEARCH_AUTHKEY:-}
+    volumes:
+      - /mnt/Fast/Configuration/taildash/itch-search:/state # The node state and links.db
+    configs:
+      - source: itch-search
+        target: /config/search.yaml
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     logging: *logging-config
 
