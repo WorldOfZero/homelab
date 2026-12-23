@@ -14,9 +14,9 @@ The sidecar is on three networks, and Music Assistant shares its network namespa
 | `tailnet-local` and the tailnet | Jellyfin at `https://jellyfin.comet-stork.ts.net`, which has no LAN port, and Serve for the web UI |
 | `default` | The default network of the stack |
 
-`roon-lan` is the macvlan network of the Roon stack (`roon_roon-lan` in Docker). Docker allows only one macvlan
+`roon-lan` is the macvlan network of the Roon stack (`roon-server_roon-lan` in Docker: the Portainer stack is named `roon-server`). Docker allows only one macvlan
 network on `eno1`, so this stack joins that network as an external network. The Roon stack does not change. Deploy
-the Roon stack first. While this stack is up, Docker cannot remove `roon_roon-lan`, so a change to that network
+the Roon stack first. While this stack is up, Docker cannot remove `roon-server_roon-lan`, so a change to that network
 needs this stack down first.
 
 Music Assistant does not use host networking. Host networking caused Roon to crash on minerva (see

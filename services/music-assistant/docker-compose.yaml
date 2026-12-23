@@ -56,4 +56,4 @@ networks:
   # The macvlan network of the Roon stack. Docker allows only one macvlan network on eno1, so this stack joins it.
   roon-lan:
     external: true
-    name: roon_roon-lan
+    name: roon-server_roon-lan
