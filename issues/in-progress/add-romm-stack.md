@@ -40,7 +40,7 @@ Run [RomM](https://github.com/rommapp/romm) as the stack `services/romm`, with t
 
 ## Out of scope
 
-- Streams of games from minerva, with Wolf or Sunshine. This needs a decision about the GPU first.
+- Streams of games from minerva: [[add-wolf-stack]], with Wolf on the RTX 2000 Ada.
 
 ## Notes
 

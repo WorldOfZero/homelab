@@ -32,7 +32,7 @@ Put each game in the folder of its platform, for example `/mnt/Vault/Media/Games
 
 RomM has only read access to the games, so an upload, a rename or a delete in its UI fails. Copy files to the share instead. This folder is also the game library of Moonfin in Jellyfin.
 
-Homebrew console games from itch.io are ROM files, and work the same way. RomM can also hold PC games for download, but it does not stream them.
+Homebrew console games from itch.io are ROM files, and work the same way. RomM can also hold PC games for download, but it does not stream them. To stream games from minerva, ROMs included, use [Wolf](../wolf/README.md).
 
 Some consoles need a BIOS. Put it in `/mnt/Fast/Configuration/romm/data/library/bios/<platform>`.
 

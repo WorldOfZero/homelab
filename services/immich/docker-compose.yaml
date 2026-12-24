@@ -75,7 +75,7 @@ services:
     restart: always
 
   machine-learning:
-    # CUDA inference on the RTX 2000 Ada (16 GB), which Jellyfin, Ollama and Sunshine share. The models use about 1-2 GB.
+    # CUDA inference on the RTX 2000 Ada (16 GB), which Jellyfin, Ollama and Wolf share. The models use about 1-2 GB.
     image: ghcr.io/immich-app/immich-machine-learning:v3.4.2-cuda
     container_name: immich-machine-learning
     environment:

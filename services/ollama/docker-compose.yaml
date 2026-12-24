@@ -38,7 +38,7 @@ services:
     environment:
       - OLLAMA_HOST=0.0.0.0:11434
       - OLLAMA_KEEP_ALIVE=30m # The RTX 2000 Ada has 16 GB, so a model can stay loaded between requests
-      - OLLAMA_GPU_OVERHEAD=4294967296 # Keep 4 GB of GPU memory free for Jellyfin transcodes, Immich machine learning and Sunshine
+      - OLLAMA_GPU_OVERHEAD=4294967296 # Keep 4 GB of GPU memory free for Jellyfin transcodes, Immich machine learning and Wolf game streams
       - OLLAMA_MAX_LOADED_MODELS=2
       - NVIDIA_VISIBLE_DEVICES=all
       - NVIDIA_DRIVER_CAPABILITIES=all

@@ -61,7 +61,7 @@ Jellyfin plans to remove legacy authentication, so update the client instead.
 minerva has an **NVIDIA RTX 2000 Ada 16GB** (Ada Lovelace, AD107). It replaced the T400 4GB on
 2026-12-24. The compose file passes it to the container (the `deploy.resources.reservations.devices`
 block and the `NVIDIA_*` variables). Check it with `sudo docker exec app-jellyfin nvidia-smi`.
-Jellyfin shares it with Immich machine learning, Ollama and Sunshine.
+Jellyfin shares it with Immich machine learning, Ollama and Wolf.
 
 Set these values in **Dashboard → Playback → Transcoding**. They are stored in
 `/mnt/Fast/Configuration/jellyfin/config/config/encoding.xml`.

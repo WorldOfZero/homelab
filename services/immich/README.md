@@ -15,7 +15,7 @@
 
 ## Machine learning
 
-Face recognition and smart search run on the GPU (the `-cuda` image of `machine-learning`), which Jellyfin, Ollama and Sunshine share. The models unload after 10 minutes with no requests (`MACHINE_LEARNING_MODEL_TTL`). After the change from the CPU, run **Administration > Jobs > Smart Search** and **Face Detection** with **All** to index the library again on the GPU. Check that it uses the GPU with `sudo docker exec immich-machine-learning nvidia-smi` while a job runs.
+Face recognition and smart search run on the GPU (the `-cuda` image of `machine-learning`), which Jellyfin, Ollama and Wolf share. The models unload after 10 minutes with no requests (`MACHINE_LEARNING_MODEL_TTL`). After the change from the CPU, run **Administration > Jobs > Smart Search** and **Face Detection** with **All** to index the library again on the GPU. Check that it uses the GPU with `sudo docker exec immich-machine-learning nvidia-smi` while a job runs.
 
 ## Existing photos
 

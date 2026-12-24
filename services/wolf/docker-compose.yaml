@@ -1,0 +1,83 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+# Wolf (github.com/games-on-whales/wolf) - streams games from minerva to Moonlight clients on the tailnet.
+# Each client gets its own virtual display and its own app container (EmulationStation, RetroArch, Steam,
+# ...), which Wolf starts through the Docker socket, so several people can play at once on the RTX 2000 Ada.
+# The app containers read the RomM library. See README.md for the host steps before the first deploy.
+
+configs:
+  # https://wolf.comet-stork.ts.net opens the pages of Wolf on its HTTP port, for example the page
+  # where you type the PIN of a new Moonlight client.
+  ts-serve:
+    content: |
+      {"TCP":{"443":{"HTTPS":true}},
+      "Web":{"$${TS_CERT_DOMAIN}:443":
+          {"Handlers":{"/":
+          {"Proxy":"http://127.0.0.1:47989"}}}},
+      "AllowFunnel":{"$${TS_CERT_DOMAIN}:443":false}}
+
+services:
+  tailscale:
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-wolf
+    hostname: wolf
+    environment:
+      # tag:container for the tile in Taildash, tag:game-streams for the ports of Moonlight (homelab-private).
+      TS_EXTRA_ARGS: "--advertise-tags=tag:container,tag:game-streams" # Applies only at the first login. For a registered node, set the tags in the admin console
+    volumes:
+      - /mnt/Fast/Configuration/tailscale/state-wolf:/var/lib/tailscale
+
+  wolf:
+    image: ghcr.io/games-on-whales/wolf:stable@sha256:1e90e85a0527ea399e239efc9a1331d7fd702045c8540ec8cf0c816fdf090aa8
+    container_name: wolf
+    # Moonlight reaches Wolf at wolf.comet-stork.ts.net: TCP 47984, 47989, 48010 and UDP 47999, 48100, 48200.
+    network_mode: service:tailscale
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - WOLF_STOP_CONTAINER_ON_EXIT=TRUE
+      # Wolf gives each app container bind mounts of its state and its sockets, by their paths on the host.
+      # It finds those paths by inspecting its own container, but with network_mode: service it finds the
+      # sidecar instead (the two share /etc/hostname). So the two folders are mounted at the same path
+      # inside as on the host, and the paths that Wolf falls back to are right.
+      - HOST_APPS_STATE_FOLDER=/mnt/Fast/Configuration/wolf
+      - WOLF_CFG_FILE=/mnt/Fast/Configuration/wolf/cfg/config.toml
+      - WOLF_PRIVATE_KEY_FILE=/mnt/Fast/Configuration/wolf/cfg/key.pem
+      - WOLF_PRIVATE_CERT_FILE=/mnt/Fast/Configuration/wolf/cfg/cert.pem
+      - XDG_RUNTIME_DIR=/tmp/wolf-sockets
+    volumes:
+      - /mnt/Fast/Configuration/wolf:/mnt/Fast/Configuration/wolf:rw # config.toml, paired clients, and the home folder of each profile and app
+      - /tmp/wolf-sockets:/tmp/wolf-sockets:rw # Wayland and PulseAudio sockets, shared with the app containers
+      - /var/run/docker.sock:/var/run/docker.sock:rw # Starts and stops the app containers
+      - /dev/:/dev/:rw # The virtual gamepads, mice and keyboards that Wolf makes with uinput
+      - /run/udev:/run/udev:rw
+    device_cgroup_rules:
+      - 'c 13:* rmw'
+    devices:
+      - /dev/dri
+      - /dev/uinput
+      - /dev/uhid
+    deploy:
+      resources:
+        reservations:
+          devices: # NVENC for H.264, HEVC and AV1. Wolf gives the GPU to each app container too.
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging-config
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local

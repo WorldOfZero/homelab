@@ -124,7 +124,7 @@
     {
       "type": "stat",
       "title": "GPU memory",
-      "description": "The RTX 2000 Ada has 16 GB. Jellyfin, Immich machine learning, Ollama and Sunshine share it.",
+      "description": "The RTX 2000 Ada has 16 GB. Jellyfin, Immich machine learning, Ollama and Wolf share it.",
       "datasource": {
         "type": "prometheus",
         "uid": "${prometheus}"
