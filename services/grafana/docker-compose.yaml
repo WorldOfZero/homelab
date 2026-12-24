@@ -702,7 +702,7 @@ services:
     command: ["python", "-u", "/exporter.py"]
     logging: *logging-config
 
-  # Reports the memory and use of the T400, which Jellyfin and Ollama share.
+  # Reports the memory and use of the RTX 2000 Ada, which Jellyfin, Immich, Ollama and Sunshine share.
   # Do not use the -nvml image. It needs x86-64-v3 (AVX2), and the CPU of minerva does not have it.
   nvidia-exporter:
     image: utkuozdemir/nvidia_gpu_exporter:1.17.0

@@ -22,7 +22,7 @@ remote:                # Optional. A URL: the GitHub issue or Jira ticket that t
 
 ## Summary
 
-Run Ollama on the NVIDIA T400, so that recipe parsing in Tandoor is faster, and keep enough GPU memory for Jellyfin transcodes.
+Run Ollama on the GPU of minerva (an NVIDIA T400 then, an RTX 2000 Ada with 16 GB since 2026-12-24, see [[use-rtx-2000-ada]]), so that recipe parsing in Tandoor is faster, and keep enough GPU memory for Jellyfin transcodes.
 
 ## Context
 

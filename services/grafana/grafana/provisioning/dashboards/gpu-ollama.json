@@ -1,7 +1,7 @@
 {
   "uid": "gpu-ollama",
   "title": "GPU and Ollama",
-  "description": "The memory and use of the T400, and Ollama requests.",
+  "description": "The memory and use of the GPU, and Ollama requests.",
   "tags": [
     "homelab",
     "ops",
@@ -124,7 +124,7 @@
     {
       "type": "stat",
       "title": "GPU memory",
-      "description": "The T400 has 4 GB. Jellyfin and Ollama share it.",
+      "description": "The RTX 2000 Ada has 16 GB. Jellyfin, Immich machine learning, Ollama and Sunshine share it.",
       "datasource": {
         "type": "prometheus",
         "uid": "${prometheus}"
@@ -732,7 +732,7 @@
             "type": "prometheus",
             "uid": "${prometheus}"
           },
-          "expr": "vector(4294967296)",
+          "expr": "nvidia_smi_memory_total_bytes",
           "refId": "B",
           "legendFormat": "Total",
           "range": true

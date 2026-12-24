@@ -141,7 +141,7 @@ when the stack updates from Git and the image builds again. See `services/portai
 | Overview | Anything wrong now, applications, load, and links to the other dashboards |
 | Security | UniFi threats, unusual container behaviour, signs of compromise, and logins |
 | Storage and Backups | Pool state, free space, disk activity and backups |
-| GPU and Ollama | T400 memory and use, transcodes and Ollama requests |
+| GPU and Ollama | GPU memory and use, transcodes and Ollama requests |
 | Network | minerva traffic, tailnet paths, traffic through Tailscale DERP relays, Wi-Fi clients and Roon symptoms |
 | Flights | Completed flights, status, tailnet probe, backups, resources and logs |
 | Tandoor | Recipes, status, tailnet probe, backups, resources and logs |

@@ -75,11 +75,21 @@ services:
     restart: always
 
   machine-learning:
-    # CPU inference: the 4 GB GPU is shared by Jellyfin and Ollama. Use the -cuda tag to move it there.
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2
+    # CUDA inference on the RTX 2000 Ada (16 GB), which Jellyfin, Ollama and Sunshine share. The models use about 1-2 GB.
+    image: ghcr.io/immich-app/immich-machine-learning:v3.4.2-cuda
     container_name: immich-machine-learning
     environment:
       MACHINE_LEARNING_MODEL_REVISION: v2
+      MACHINE_LEARNING_MODEL_TTL: "600" # Unload the models after 10 minutes with no requests, to give the memory back
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     volumes:
       - /mnt/Fast/Configuration/immich/model-cache:/cache
     restart: always

@@ -15,7 +15,7 @@
 
 ## Machine learning
 
-Face recognition and smart search run on the CPU, because the 4 GB GPU is shared with Jellyfin and Ollama. The first scan of a large library takes a while. To move it to the GPU, use the `-cuda` image tag and give the `machine-learning` service the same `deploy` block as `application`.
+Face recognition and smart search run on the GPU (the `-cuda` image of `machine-learning`), which Jellyfin, Ollama and Sunshine share. The models unload after 10 minutes with no requests (`MACHINE_LEARNING_MODEL_TTL`). After the change from the CPU, run **Administration > Jobs > Smart Search** and **Face Detection** with **All** to index the library again on the GPU. Check that it uses the GPU with `sudo docker exec immich-machine-learning nvidia-smi` while a job runs.
 
 ## Existing photos
 

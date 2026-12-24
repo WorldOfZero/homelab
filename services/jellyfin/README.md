@@ -56,11 +56,12 @@ authentication on again for a short time: set `EnableLegacyAuthorization` to `tr
 `/mnt/Fast/Configuration/jellyfin/config/config/system.xml`, and restart the container.
 Jellyfin plans to remove legacy authentication, so update the client instead.
 
-## Hardware transcoding (NVIDIA T400)
+## Hardware transcoding (NVIDIA RTX 2000 Ada)
 
-minerva has an **NVIDIA T400 4GB** (Turing, TU117). The compose file passes it to the container
-(the `deploy.resources.reservations.devices` block and the `NVIDIA_*` variables). Check it with
-`sudo docker exec app-jellyfin nvidia-smi`.
+minerva has an **NVIDIA RTX 2000 Ada 16GB** (Ada Lovelace, AD107). It replaced the T400 4GB on
+2026-12-24. The compose file passes it to the container (the `deploy.resources.reservations.devices`
+block and the `NVIDIA_*` variables). Check it with `sudo docker exec app-jellyfin nvidia-smi`.
+Jellyfin shares it with Immich machine learning, Ollama and Sunshine.
 
 Set these values in **Dashboard → Playback → Transcoding**. They are stored in
 `/mnt/Fast/Configuration/jellyfin/config/config/encoding.xml`.
@@ -68,20 +69,20 @@ Set these values in **Dashboard → Playback → Transcoding**. They are stored 
 | Setting (UI) | `encoding.xml` key | Value | Why |
 |---|---|---|---|
 | Hardware acceleration | `HardwareAccelerationType` | **NVIDIA NVENC** (`nvenc`) | Before [[enable-jellyfin-nvenc-transcoding]] this was `none`, so every transcode ran on the CPU |
-| Enable hardware decoding for | `HardwareDecodingCodecs` | H264, HEVC, MPEG2, MPEG4, VC1, VP8, VP9 | What Turing's NVDEC decodes. **Not AV1**: Turing has no AV1 decoder |
-| HEVC 10bit / VP9 10bit | `EnableDecodingColorDepth10Hevc` / `…Vp9` | on | Turing decodes 10-bit HEVC and VP9 (HDR remuxes) |
+| Enable hardware decoding for | `HardwareDecodingCodecs` | H264, HEVC, MPEG2, MPEG4, VC1, VP8, VP9, **AV1** | What Ada's NVDEC decodes. AV1 is new: the T400 could not decode it |
+| HEVC 10bit / VP9 10bit | `EnableDecodingColorDepth10Hevc` / `…Vp9` | on | Ada decodes 10-bit HEVC and VP9 (HDR remuxes) |
 | HEVC RExt 8/10bit, HEVC RExt 12bit | `EnableDecodingColorDepth10HevcRext` / `…12HevcRext` | off | 4:2:2 and 4:4:4 content is rare, and NVDEC can't decode 4:2:2 |
 | Enable enhanced NVDEC decoder | `EnableEnhancedNvdecDecoder` | on | Jellyfin's default for NVIDIA |
-| Enable hardware encoding | `EnableHardwareEncoding` | on | Encode with `h264_nvenc` |
-| Allow encoding in HEVC format | `AllowHevcEncoding` | off | H.264 plays on every client. Turn it on later if remote bandwidth is tight; Jellyfin falls back to H.264 for clients that can't play HEVC |
-| Allow encoding in AV1 format | `AllowAv1Encoding` | off | Turing has no AV1 encoder |
+| Enable hardware encoding | `EnableHardwareEncoding` | on | Encode with NVENC |
+| Allow encoding in HEVC format | `AllowHevcEncoding` | on | Smaller streams at the same quality for clients that play HEVC. Jellyfin falls back to H.264 for the others |
+| Allow encoding in AV1 format | `AllowAv1Encoding` | **on** | Ada has an AV1 encoder (`av1_nvenc`). AV1 needs about 30-40% less bandwidth than H.264 at the same quality, which helps remote streams. Jellyfin uses it only for clients that play AV1 |
 | Enable tone mapping | `EnableTonemapping` | on | CUDA tone mapping turns HDR into SDR on the GPU, for clients without HDR |
 | Throttle transcodes | `EnableThrottling` | on | Stops encoding once the client has enough buffer. Saves GPU and tmpfs space |
 | Delete segments | `EnableSegmentDeletion` | on | Deletes segments the client has already played, so long transcodes fit in the 4 GB tmpfs (see [[verify-jellyfin-transcode-tmpfs]]) |
 
-Leave the other values at their defaults. The T400 is a professional card, so the GeForce limit
-on concurrent NVENC sessions doesn't apply. Its 4 GB of VRAM holds a few 4K tone-mapped streams
-at once.
+Leave the other values at their defaults. The RTX 2000 Ada is a professional card, so the
+GeForce limit on concurrent NVENC sessions doesn't apply. Its 16 GB of memory holds many 4K
+tone-mapped streams at once; the 4 GB tmpfs for segments is the tighter limit.
 
 ### Check that it works
 
@@ -94,11 +95,11 @@ at once.
    # can't see processes, so an empty process list is normal.
    sudo docker exec app-jellyfin nvidia-smi --query-gpu=memory.used,utilization.encoder,utilization.decoder --format=csv
    # The newest transcode log should show CUDA decode and NVENC encode
-   sudo sh -c 'f=$(ls -t /mnt/Fast/Configuration/jellyfin/config/log/FFmpeg.Transcode-*.log | head -1); grep -o -E -- "-hwaccel cuda|-init_hw_device cuda[^ ]*|h264_nvenc|tonemap_cuda" "$f" | sort -u'
+   sudo sh -c 'f=$(ls -t /mnt/Fast/Configuration/jellyfin/config/log/FFmpeg.Transcode-*.log | head -1); grep -o -E -- "-hwaccel cuda|-init_hw_device cuda[^ ]*|h264_nvenc|hevc_nvenc|av1_nvenc|tonemap_cuda" "$f" | sort -u'
    ```
 
-   Expect `-hwaccel cuda` (or `-init_hw_device cuda…`) and `h264_nvenc`, and `tonemap_cuda` for an HDR film.
-   Verified on 2026-10-11 with an HDR film: about 780 MiB of GPU memory, 93% encoder and 48% decoder use.
+   Expect `-hwaccel cuda` (or `-init_hw_device cuda…`), an NVENC encoder (`h264_nvenc`, `hevc_nvenc`, or `av1_nvenc` for a client that plays AV1), and `tonemap_cuda` for an HDR film.
+   Verified on 2026-10-11, on the T400, with an HDR film: about 780 MiB of GPU memory, 93% encoder and 48% decoder use.
    Encoder use is high at the start, because Jellyfin encodes ahead as fast as it can until throttling starts.
 3. In Dashboard → Activity (or the playback info overlay), the stream should show "Transcoding"
    with a hardware-accelerated video codec.
