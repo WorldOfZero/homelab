@@ -39,7 +39,7 @@ def load-values [] {
 }
 
 def api [method: string, path: string, body?: any] {
-    let url = $env.PORTAINER_URL? | default ""
+    let url = $env.PORTAINER_URL? | default "" | str trim --right --char "/"
     let token = $env.PORTAINER_TOKEN? | default ""
     if ($url | is-empty) or ($token | is-empty) {
         error make {msg: "Set PORTAINER_URL and PORTAINER_TOKEN."}

@@ -50,4 +50,6 @@ HTTPS itself with the certificate that it gets from the sidecar ([[services/armr
 - 2026-12-27: Set the entity ids from the `entities` command against the real Home Assistant (see [[services/armrest/README#The setup]]). The Xbox and the projector are not in the setup yet.
 - The Shield uses the Home Assistant adapter until the Armrest spike of the Shield chooses the direct path.
 
+2026-12-27: Deployed. The server got the certificate from the sidecar and connected to Home Assistant. The first deploy left /config/setup.yaml missing (see the README); a remove and redeploy fixed it.
+
 ## Resolution

@@ -37,6 +37,10 @@ minerva itself cannot reach `192.168.1.215` (kernel macvlan isolation). Test the
 6. In Roon, Settings, Extensions: enable Armrest.
 7. Write the NFC tag with `https://armrest.comet-stork.ts.net/`.
 
+If the log of `app-armrest` repeats `open /config/setup.yaml: no such file or directory`, the first deploy created
+the container while it waited for the approval of the node, and a later start did not copy the config. Remove the
+container (`sudo docker rm -f app-armrest`) and run `nu scripts/portainer-sync.nu redeploy armrest`.
+
 Prometheus finds the sidecar and the probe from the labels in `docker-compose.yaml`, so Grafana needs no change.
 
 ## The setup
