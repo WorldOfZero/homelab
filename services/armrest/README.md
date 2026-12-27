@@ -1,0 +1,49 @@
+# Armrest
+
+Armrest is the remote of the media room: a web app on the phones, and a server that drives the Shield, the Xbox,
+the soundbar, the projector and Roon (github.com/WorldOfZero/armrest). It runs at
+`https://armrest.comet-stork.ts.net`, on the tailnet and on the LAN, so guests on the Wi-Fi can use it too.
+
+## Networks and HTTPS
+
+The sidecar is on `roon-lan` (`192.168.1.215`), `tailnet-local` and the default network. Armrest shares its network
+namespace. See [[services/music-assistant/README#Networks]] for the macvlan network.
+
+Armrest serves HTTPS itself, on port 443 of the tailnet address and of the LAN address. Serve of the sidecar is empty.
+Armrest gets the certificate of `armrest.comet-stork.ts.net` from tailscaled, over the LocalAPI socket in the
+`tailscaled-socket` volume. `TS_PERMIT_CERT_UID` lets the user of the image (65532) get it. Port 8080 serves
+`/healthz` and sends every other request to HTTPS.
+
+Guests are not on the tailnet, so they cannot resolve the MagicDNS name. A local DNS record in UniFi points the same
+name at the LAN address. The certificate is valid for the name, whatever the address.
+
+minerva itself cannot reach `192.168.1.215` (kernel macvlan isolation). Test the LAN address from another device.
+
+## First deploy
+
+1. Make sure that `192.168.1.215` is free and outside the UniFi DHCP range (see [[services/roon/README#UniFi]]).
+2. In the TrueNAS UI, create these datasets or folders, owned by `65532:65532`. Do not create them with
+   `zfs create`.
+   - `/mnt/Fast/Configuration/armrest`
+   - `/mnt/Fast/Configuration/tailscale/state-armrest`
+3. In Home Assistant, create a long-lived access token for a user named Armrest. Put it in the values file of
+   `scripts/portainer-sync.nu` as `ARMREST_HASS_TOKEN`.
+4. Create the stack: `nu scripts/portainer-sync.nu create armrest`. It needs `TS_AUTHKEY` (with `tag:media`) and
+   `ARMREST_HASS_TOKEN`.
+5. In UniFi:
+   - Find the client with MAC `02:52:4f:4f:4e:04`. Name it "Armrest", and set **Fixed IP Address** to
+     `192.168.1.215`.
+   - Add a local DNS record (Settings, Routing, DNS): `armrest.comet-stork.ts.net`, A, `192.168.1.215`.
+6. In Roon, Settings, Extensions: enable Armrest.
+7. Write the NFC tag with `https://armrest.comet-stork.ts.net/`.
+
+Prometheus finds the sidecar and the probe from the labels in `docker-compose.yaml`, so Grafana needs no change.
+
+## The setup
+
+The setup of the room is the `setup` config in `docker-compose.yaml`. A change recreates the container. To find the
+entity ids of Home Assistant, run the `entities` command of the image:
+
+```sh
+docker exec app-armrest /armrest entities -url https://homeassistant.comet-stork.ts.net
+```

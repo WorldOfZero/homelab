@@ -26,7 +26,7 @@ referencing a new variable, or stops referencing one.
 
 | Variable | Used by | Secret? | Where |
 |---|---|---|---|
-| `TS_AUTHKEY` | The shared sidecar (`services/_shared/tailscale.yaml`), so every stack that extends it: `adventurelog`, `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `gathio`, `grafana`, `immich`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `music-assistant`, `ollama`, `open-webui`, `romm`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos`, `wolf`. Also `golink`, `taildash` and `tclip`, which join the tailnet without a sidecar | Yes | Portainer (shared, if supported) |
+| `TS_AUTHKEY` | The shared sidecar (`services/_shared/tailscale.yaml`), so every stack that extends it: `adventurelog`, `airtrail`, `audiobookshelf`, `arr/bazarr`, `arr/radarr`, `arr/seerr`, `arr/sonarr`, `arr/themearr`, `gamescores`, `gathio`, `grafana`, `immich`, `jellyfin`, `karakeep`, `kavita`, `kuma`, `movie-night`, `music-assistant`, `armrest`, `ollama`, `open-webui`, `romm`, `tailscale-idp` (sidecar + `tsidp` app), `tandoor`, `wallos`, `wolf`. Also `golink`, `taildash` and `tclip`, which join the tailnet without a sidecar | Yes | Portainer (shared, if supported) |
 | `TAILSCALE_AUTH_TOKEN` | `tailscale` (the main tailnet node) — same purpose as `TS_AUTHKEY` above, different name; see Improvements.md §8 | Yes | Portainer (shared, if supported) |
 | `TS_CERT_DOMAIN` | Every sidecar's `ts-serve` config (`services/*/docker-compose.yaml`, the `configs:` block) | No | Auto (not user-set) — supplied by Tailscale itself; the `$$` escaping in those files is deliberate, don't "fix" it into a Portainer variable |
 
@@ -72,6 +72,7 @@ address the others can reach, and tailscaled uses it as a direct endpoint. Check
 | `ENRICHER_DRY_RUN` | `jellyfin` (`enricher`) — defaults to `true` (log only); set `false` once the dry-run log looks right. See `services/jellyfin/enricher/README.md` | No | Portainer |
 | `COMPOSE_PROFILES` | `tandoor` — set to `shopping-sync` to run the optional `shopping-sync` service. Leave it unset to deploy without it | No | Portainer |
 | `TANDOOR_SHOPPING_SYNC_TOKEN` | `tandoor` (the `shopping-sync` service, only with its profile) — a Tandoor API token with the scope `read write`. See `services/tandoor/shopping-sync/README.md` | Yes | Portainer (secret) |
+| `ARMREST_HASS_TOKEN` | `armrest` — a Home Assistant long-lived access token for the Armrest user | Yes | Portainer (secret) |
 | `HA_SHOPPING_SYNC_TOKEN` | `tandoor` (`shopping-sync`, only with its profile) — a Home Assistant long-lived access token | Yes | Portainer (secret) |
 | `SHOPPING_SYNC_DRY_RUN` | `tandoor` (`shopping-sync`) — defaults to `true` (log only); set `false` once the dry-run log looks right | No | Portainer |
 

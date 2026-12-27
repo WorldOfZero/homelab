@@ -1,0 +1,147 @@
+x-logging-config:
+  &logging-config
+  driver: "json-file"
+  options:
+    max-size: "10m"
+    max-file: "3"
+    tag: "{{.Name}}"
+
+configs:
+  # Unused: Armrest serves HTTPS itself on 443, so Serve is off (TS_SERVE_CONFIG below). See README.
+  ts-serve:
+    content: |
+      {}
+  # The setup of the media room (see github.com/WorldOfZero/armrest, examples/media-room.yaml). A change here
+  # recreates the container (the label config-content below).
+  setup:
+    content: &setup |
+      room: { id: media, label: media room }
+      hass:
+        url: https://homeassistant.comet-stork.ts.net
+        token_env: ARMREST_HASS_TOKEN
+      devices:
+        shield:
+          label: shield
+          adapter: hass # TODO: atvremote with the address of the Shield, after the spike shield-input
+          kind: tv-box
+          media_player: media_player.shield
+          remote: remote.shield
+        xbox:
+          label: xbox
+          adapter: hass
+          kind: console
+          media_player: media_player.xbox
+          remote: remote.xbox
+        soundbar:
+          label: soundbar
+          adapter: hass
+          media_player: media_player.ambeo_soundbar_max
+          inputs: { shield: HDMI 1, xbox: HDMI 2 }
+        projector:
+          label: projector
+          adapter: hass
+          media_player: media_player.epson_eh_qs100b
+          power_timeout: 90s
+        music:
+          label: whole home
+          adapter: roon
+          address: 192.168.1.212:9330
+          zone: Whole Home
+      activities:
+        - id: shield
+          label: shield
+          hint: jellyfin · youtube · netflix
+          kind: watch
+          pad: shield
+          volume: soundbar
+          now: shield
+          target:
+            soundbar: { power: on, input: shield }
+            projector: { power: on, wait: 20s } # CEC over eARC turns it on first
+            shield: { power: on }
+            xbox: { power: off }
+        - id: xbox
+          label: xbox
+          hint: games
+          kind: watch
+          pad: xbox
+          volume: soundbar
+          now: xbox
+          target:
+            soundbar: { power: on, input: xbox }
+            projector: { power: on, wait: 20s }
+            xbox: { power: on }
+            shield: { power: off }
+        - id: music
+          label: music
+          hint: roon · whole home
+          kind: listen
+          volume: music
+          now: music
+          target:
+            projector: { power: off }
+            shield: { power: off }
+            xbox: { power: off }
+
+services:
+  tailscale:
+    extends:
+      file: ../_shared/tailscale.yaml
+      service: tailscale
+    container_name: tailscale-armrest
+    hostname: armrest
+    # On the LAN, so phones of guests reach it and it reaches the Roon Core (a container on the normal Docker
+    # networks of minerva cannot reach a macvlan address of the same host).
+    networks:
+      roon-lan:
+        ipv4_address: 192.168.1.215 # Outside the UniFi DHCP range; see README
+        mac_address: "02:52:4f:4f:4e:04" # Fixed, so UniFi tracks one client across container recreates; 02 = locally administered
+    environment:
+      TS_SERVE_CONFIG: "" # Serve would take port 443 on the tailnet
+      # Armrest gets the certificate of armrest.comet-stork.ts.net from tailscaled over this socket.
+      TS_SOCKET: /var/run/tailscale/tailscaled.sock
+      TS_PERMIT_CERT_UID: "65532" # The user of the Armrest image
+    # Armrest runs as a user and serves HTTPS on 443 in this network namespace.
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    labels:
+      homelab.probe.url: https://armrest.comet-stork.ts.net/healthz
+      homelab.probe.app: armrest
+    volumes:
+      - /mnt/Fast/Configuration/tailscale/state-armrest:/var/lib/tailscale
+      - tailscaled-socket:/var/run/tailscale
+    logging: *logging-config
+
+  application:
+    image: ghcr.io/worldofzero/armrest:0.1.0
+    network_mode: service:tailscale # The LAN address and the tailnet
+    container_name: app-armrest
+    user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
+    command: ["-config", "/config/setup.yaml", "-https", ":443", "-listen", ":8080"]
+    environment:
+      TZ: America/Los_Angeles
+      ARMREST_HASS_TOKEN: ${ARMREST_HASS_TOKEN}
+    configs:
+      - source: setup
+        target: /config/setup.yaml
+    labels:
+      config-content: *setup # Recreates the container when the setup changes
+    volumes:
+      - /mnt/Fast/Configuration/armrest:/state # The Roon token and the pairing certificate of the Shield
+      - tailscaled-socket:/var/run/tailscale
+    depends_on:
+      tailscale:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *logging-config
+
+volumes:
+  tailscaled-socket:
+
+networks:
+  tailnet-local:
+    external: true # Create once on the host: docker network create tailnet-local
+  # The macvlan network of the Roon stack. Docker allows only one macvlan network on eno1, so this stack joins it.
+  roon-lan:
+    external: true
+    name: roon-server_roon-lan
