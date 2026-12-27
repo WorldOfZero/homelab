@@ -32,11 +32,11 @@ configs:
           kind: tv-box
           now_player: media_player.leona_stream # Cast in Home Assistant: the title, the picture and the position
           apps: # The tiles of the apps page: an Android package, or a link
-          - { id: moonfin, label: moonfin, launch: org.moonfin.androidtv, color: "#a200ff", icon: moon }
-          - { id: youtube, label: youtube, launch: com.google.android.youtube.tv, color: "#e51400", icon: play }
-          - { id: movie-night, label: movie night, launch: org.worldofzero.movienight.tv, color: "#00aba9", icon: film }
-          - { id: tailscale, label: tailscale, launch: com.tailscale.ipn, color: "#1ba1e2", icon: network }
-          - { id: crunchyroll, label: crunchyroll, launch: com.crunchyroll.crunchyroid, color: "#f09609", icon: tv }
+          - { id: moonfin, label: moonfin, launch: org.moonfin.androidtv, color: "#a200ff", icon: moonfin }
+          - { id: youtube, label: youtube, launch: com.google.android.youtube.tv, color: "#e51400", icon: youtube }
+          - { id: movie-night, label: movie night, launch: org.worldofzero.movienight.tv, color: "#00aba9", icon: movie-night }
+          - { id: tailscale, label: tailscale, launch: com.tailscale.ipn, color: "#1ba1e2", icon: tailscale }
+          - { id: crunchyroll, label: crunchyroll, launch: com.crunchyroll.crunchyroid, color: "#f09609", icon: crunchyroll }
         soundbar:
           label: soundbar
           adapter: ambeo # The local API of the soundbar: power, volume, mute and input, with the observed state
@@ -106,7 +106,7 @@ services:
     logging: *logging-config
 
   application:
-    image: ghcr.io/worldofzero/armrest:0.1.2
+    image: ghcr.io/worldofzero/armrest:0.1.3
     network_mode: service:tailscale # The LAN address and the tailnet
     container_name: app-armrest
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
