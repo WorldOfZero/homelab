@@ -34,8 +34,8 @@ HTTPS itself with the certificate that it gets from the sidecar ([[services/armr
 
 ## Acceptance criteria
 
-- [ ] `nu scripts/validate.nu` passes.
-  check: nu scripts/validate.nu
+- [x] `nu scripts/validate.nu` passes. [last-run:: 2026-12-27] ✅ 2026-12-27
+  check: `nu scripts/validate.nu`
 - [ ] The stack runs on minerva, and the probe of `https://armrest.comet-stork.ts.net/healthz` is up.
 - [ ] A phone that is not on the tailnet opens `https://armrest.comet-stork.ts.net/` on the LAN with no certificate warning.
 - [ ] The tailnet policy lets `tag:media` reach Home Assistant.
@@ -47,7 +47,7 @@ HTTPS itself with the certificate that it gets from the sidecar ([[services/armr
 ## Notes
 
 - The image `ghcr.io/worldofzero/armrest:0.1.0` exists only after the first push to `main` of the Armrest repo.
-- The entity ids in the setup are guesses. Correct them with the `entities` command after the first start.
+- 2026-12-27: Set the entity ids from the `entities` command against the real Home Assistant (see [[services/armrest/README#The setup]]). The Xbox and the projector are not in the setup yet.
 - The Shield uses the Home Assistant adapter until the Armrest spike of the Shield chooses the direct path.
 
 ## Resolution
