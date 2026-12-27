@@ -57,7 +57,7 @@ The setup has only what Home Assistant and Armrest control now (2026-12-27):
 | Device | Entity or address | Missing |
 |---|---|---|
 | Shield | `media_player.leona_stream_2` and `remote.leona_stream` (Android TV Remote), `media_player.leona_stream` (Cast) for what plays now | — |
-| Soundbar | `media_player.apollo_ambeo` (Cast): volume only | Power, inputs and the observed volume: the Ambeo adapter of Armrest |
+| Soundbar | `192.168.1.130`, with the Ambeo adapter of Armrest (its local API) | The HDMI inputs of the Shield and the Xbox |
 | Roon | `192.168.1.212:9330`, zone "Home Audio" | — |
 | Xbox | — | Home Assistant has the Xbox integration, but no console entity |
 | Projector | — | It follows the soundbar over CEC. No integration yet |

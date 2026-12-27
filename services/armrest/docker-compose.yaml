@@ -19,8 +19,8 @@ configs:
       hass:
         url: https://homeassistant.comet-stork.ts.net
         token_env: ARMREST_HASS_TOKEN
-      # Only the devices that Home Assistant or Armrest can control now. The soundbar and the projector follow the
-      # Shield over HDMI-CEC. The Xbox, the inputs of the soundbar and the projector wait for their adapters (see README).
+      # Only the devices that Home Assistant or Armrest can control now. The projector follows the soundbar over
+      # eARC. The Xbox and the projector wait for their adapters (see README).
       devices:
         shield:
           label: shield
@@ -29,10 +29,17 @@ configs:
           media_player: media_player.leona_stream_2 # Android TV Remote: power, apps and keys
           remote: remote.leona_stream
           now_player: media_player.leona_stream # Cast: the title and the position of what plays now
+          apps: # The tiles of the apps page: an Android package, or a link
+          - { id: moonfin, label: moonfin, launch: org.moonfin.androidtv, color: "#a200ff" }
+          - { id: youtube, label: youtube, launch: com.google.android.youtube.tv, color: "#e51400" }
+          - { id: movie-night, label: movie night, launch: org.worldofzero.movienight.tv, color: "#00aba9" }
+          - { id: tailscale, label: tailscale, launch: com.tailscale.ipn, color: "#1ba1e2" }
+          - { id: crunchyroll, label: crunchyroll, launch: com.crunchyroll.crunchyroid, color: "#f09609" }
         soundbar:
           label: soundbar
-          adapter: hass
-          media_player: media_player.apollo_ambeo # Cast: volume only. Power and inputs need the Ambeo adapter.
+          adapter: ambeo # The local API of the soundbar: power, volume, mute and input, with the observed state
+          address: 192.168.1.130 # Give it a fixed IP in UniFi
+          # inputs: { shield: hdmi1, xbox: hdmi2 } # TODO: the HDMI inputs of the Shield and the Xbox
         music:
           label: whole home
           adapter: roon
@@ -49,14 +56,16 @@ configs:
           volume: soundbar
           now: shield
           target:
-            shield: { power: on } # CEC turns on the soundbar, and the soundbar the projector over eARC
+            soundbar: { power: on } # The soundbar turns on the projector over eARC
+            shield: { power: on }
         - id: music
           label: music
           hint: roon · home audio
           kind: listen
           volume: music
           now: music
-          target:
+          target: {}
+          on_play: # Only when the music starts: choosing music leaves the video alone
             shield: { power: off }
 
 services:
@@ -89,7 +98,7 @@ services:
     logging: *logging-config
 
   application:
-    image: ghcr.io/worldofzero/armrest:0.1.0
+    image: ghcr.io/worldofzero/armrest:0.1.1
     network_mode: service:tailscale # The LAN address and the tailnet
     container_name: app-armrest
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
