@@ -74,6 +74,7 @@ address the others can reach, and tailscaled uses it as a direct endpoint. Check
 | `TANDOOR_SHOPPING_SYNC_TOKEN` | `tandoor` (the `shopping-sync` service, only with its profile) — a Tandoor API token with the scope `read write`. See `services/tandoor/shopping-sync/README.md` | Yes | Portainer (secret) |
 | `ARMREST_HASS_TOKEN` | `armrest` — a Home Assistant long-lived access token for the Armrest user | Yes | Portainer (secret) |
 | `ARMREST_YOUTUBE_KEY` | `armrest` — a YouTube Data API v3 key, to find the thumbnails of YouTube videos | No | Portainer (secret) |
+| `ARMREST_JELLYFIN_KEY` | `armrest` — a Jellyfin API key, to show what plays in Moonfin on the Shield | No | Portainer (secret) |
 | `HA_SHOPPING_SYNC_TOKEN` | `tandoor` (`shopping-sync`, only with its profile) — a Home Assistant long-lived access token | Yes | Portainer (secret) |
 | `SHOPPING_SYNC_DRY_RUN` | `tandoor` (`shopping-sync`) — defaults to `true` (log only); set `false` once the dry-run log looks right | No | Portainer |
 

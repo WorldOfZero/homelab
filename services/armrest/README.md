@@ -39,7 +39,10 @@ minerva itself cannot reach `192.168.1.215` (kernel macvlan isolation). Test the
 8. Optional, for the thumbnails of YouTube videos: in the Google Cloud console, create a project, enable the
    **YouTube Data API v3**, and create an API key (restrict it to that API). Put it in the values file as
    `ARMREST_YOUTUBE_KEY`. A search costs 100 of the 10,000 free units of a day, once for each video.
-9. Pair with the Shield. Run this, look at the TV, and type the code that the Shield shows:
+9. Optional, for Moonfin on the Shield (title, position and art): in Jellyfin, open Dashboard → API Keys, add a
+   key named Armrest, and put it in the values file as `ARMREST_JELLYFIN_KEY`. The tailnet policy must let
+   `tag:media` reach Jellyfin.
+10. Pair with the Shield. Run this, look at the TV, and type the code that the Shield shows:
 
    ```sh
    sudo docker exec -it app-armrest /armrest pair -config /config/setup.yaml -state /state shield

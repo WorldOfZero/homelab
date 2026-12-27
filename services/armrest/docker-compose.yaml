@@ -23,6 +23,14 @@ configs:
       # channel finds the thumbnail. Without the key, YouTube shows its tile.
       youtube:
         key_env: ARMREST_YOUTUBE_KEY
+      # What plays in Moonfin on the Shield (title, position, art) comes from the Sessions API of Jellyfin, over the
+      # tailnet (tag:media must reach Jellyfin). match is a part of the device name of the session in Jellyfin.
+      # Without the key, the Shield shows what Cast gives.
+      jellyfin:
+        url: https://jellyfin.comet-stork.ts.net
+        key_env: ARMREST_JELLYFIN_KEY
+        device: shield
+        match: shield
       # Only the devices that Home Assistant or Armrest can control now. The projector follows the soundbar over
       # eARC. The Xbox and the projector wait for their adapters (see README).
       devices:
@@ -112,7 +120,7 @@ services:
     logging: *logging-config
 
   application:
-    image: ghcr.io/worldofzero/armrest:0.1.4
+    image: ghcr.io/worldofzero/armrest:0.1.5
     network_mode: service:tailscale # The LAN address and the tailnet
     container_name: app-armrest
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
@@ -121,6 +129,7 @@ services:
       TZ: America/Los_Angeles
       ARMREST_HASS_TOKEN: ${ARMREST_HASS_TOKEN}
       ARMREST_YOUTUBE_KEY: ${ARMREST_YOUTUBE_KEY:-}
+      ARMREST_JELLYFIN_KEY: ${ARMREST_JELLYFIN_KEY:-}
     configs:
       - source: setup
         target: /config/setup.yaml
