@@ -17,24 +17,26 @@ configs:
     content: &setup |
       room: { id: media, label: media room }
       hass:
-        url: https://homeassistant.comet-stork.ts.net
+        url: http://192.168.1.88 # on the LAN: faster than the tailnet
         token_env: ARMREST_HASS_TOKEN
       # Only the devices that Home Assistant or Armrest can control now. The projector follows the soundbar over
       # eARC. The Xbox and the projector wait for their adapters (see README).
       devices:
         shield:
           label: shield
-          adapter: hass # The direct adapter (atvremote) comes after the spike of the Shield
+          # Keys, holds, text, power and apps go to the Shield directly on the LAN (Android TV Remote v2), not
+          # through Home Assistant. Pair once after the deploy (see README). To go back to Home Assistant: adapter
+          # hass, media_player: media_player.leona_stream_2, remote: remote.leona_stream.
+          adapter: atvremote
+          address: 192.168.1.95
           kind: tv-box
-          media_player: media_player.leona_stream_2 # Android TV Remote: power, apps and keys
-          remote: remote.leona_stream
-          now_player: media_player.leona_stream # Cast: the title and the position of what plays now
+          now_player: media_player.leona_stream # Cast in Home Assistant: the title, the picture and the position
           apps: # The tiles of the apps page: an Android package, or a link
-          - { id: moonfin, label: moonfin, launch: org.moonfin.androidtv, color: "#a200ff" }
-          - { id: youtube, label: youtube, launch: com.google.android.youtube.tv, color: "#e51400" }
-          - { id: movie-night, label: movie night, launch: org.worldofzero.movienight.tv, color: "#00aba9" }
-          - { id: tailscale, label: tailscale, launch: com.tailscale.ipn, color: "#1ba1e2" }
-          - { id: crunchyroll, label: crunchyroll, launch: com.crunchyroll.crunchyroid, color: "#f09609" }
+          - { id: moonfin, label: moonfin, launch: org.moonfin.androidtv, color: "#a200ff", icon: moon }
+          - { id: youtube, label: youtube, launch: com.google.android.youtube.tv, color: "#e51400", icon: play }
+          - { id: movie-night, label: movie night, launch: org.worldofzero.movienight.tv, color: "#00aba9", icon: film }
+          - { id: tailscale, label: tailscale, launch: com.tailscale.ipn, color: "#1ba1e2", icon: network }
+          - { id: crunchyroll, label: crunchyroll, launch: com.crunchyroll.crunchyroid, color: "#f09609", icon: tv }
         soundbar:
           label: soundbar
           adapter: ambeo # The local API of the soundbar: power, volume, mute and input, with the observed state
@@ -45,6 +47,12 @@ configs:
           adapter: roon
           address: 192.168.1.212:9330
           zone: Home Audio
+      # Lights and blinds of the living room, outside the activities: a tap
+      # never turns the TV on or off. TODO: the entity ids are guesses; list
+      # the real ones with: docker exec app-armrest /armrest entities -url http://192.168.1.88
+      controls:
+        - { id: lights, label: lights, entity: light.living_room }
+        - { id: blinds, label: blinds, entity: cover.living_room_blinds }
       scenes:
         - { id: theatre, label: theatre, entity: scene.theatre }
       activities:
@@ -98,7 +106,7 @@ services:
     logging: *logging-config
 
   application:
-    image: ghcr.io/worldofzero/armrest:0.1.1
+    image: ghcr.io/worldofzero/armrest:0.1.2
     network_mode: service:tailscale # The LAN address and the tailnet
     container_name: app-armrest
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it

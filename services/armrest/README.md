@@ -36,6 +36,17 @@ minerva itself cannot reach `192.168.1.215` (kernel macvlan isolation). Test the
    - Add a local DNS record (Settings, Routing, DNS): `armrest.comet-stork.ts.net`, A, `192.168.1.215`.
 6. In Roon, Settings, Extensions: enable Armrest.
 7. Write the NFC tag with `https://armrest.comet-stork.ts.net/`.
+8. Pair with the Shield. Run this, look at the TV, and type the code that the Shield shows:
+
+   ```sh
+   sudo docker exec -it app-armrest /armrest pair -config /config/setup.yaml -state /state shield
+   ```
+
+   The pairing goes in `/mnt/Fast/Configuration/armrest/shield`, so it stays after a restart. Until the pairing,
+   the Shield shows as offline on the remote.
+
+If the log of `app-armrest` shows `permission denied` under `/state`, the folder is not owned by `65532:65532`:
+run `sudo chown -R 65532:65532 /mnt/Fast/Configuration/armrest`.
 
 If the log of `app-armrest` repeats `open /config/setup.yaml: no such file or directory`, the first deploy created
 the container while it waited for the approval of the node, and a later start did not copy the config. Remove the
@@ -49,14 +60,14 @@ The setup of the room is the `setup` config in `docker-compose.yaml`. A change r
 entity ids of Home Assistant, run the `entities` command of the image:
 
 ```sh
-docker exec app-armrest /armrest entities -url https://homeassistant.comet-stork.ts.net
+docker exec app-armrest /armrest entities -url http://192.168.1.88
 ```
 
 The setup has only what Home Assistant and Armrest control now (2026-12-27):
 
 | Device | Entity or address | Missing |
 |---|---|---|
-| Shield | `media_player.leona_stream_2` and `remote.leona_stream` (Android TV Remote), `media_player.leona_stream` (Cast) for what plays now | — |
+| Shield | `192.168.1.95` (fixed in UniFi), with the atvremote adapter of Armrest for keys, power, text and apps; `media_player.leona_stream` (Cast) for what plays now | — |
 | Soundbar | `192.168.1.130`, with the Ambeo adapter of Armrest (its local API) | The HDMI inputs of the Shield and the Xbox |
 | Roon | `192.168.1.212:9330`, zone "Home Audio" | — |
 | Xbox | — | Home Assistant has the Xbox integration, but no console entity |
