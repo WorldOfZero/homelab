@@ -19,6 +19,10 @@ configs:
       hass:
         url: http://192.168.1.88 # on the LAN: faster than the tailnet
         token_env: ARMREST_HASS_TOKEN
+      # YouTube on the Shield gives Cast no picture and no video id: a search of the YouTube Data API by title and
+      # channel finds the thumbnail. Without the key, YouTube shows its tile.
+      youtube:
+        key_env: ARMREST_YOUTUBE_KEY
       # Only the devices that Home Assistant or Armrest can control now. The projector follows the soundbar over
       # eARC. The Xbox and the projector wait for their adapters (see README).
       devices:
@@ -47,12 +51,14 @@ configs:
           adapter: roon
           address: 192.168.1.212:9330
           zone: Home Audio
-      # Lights and blinds of the living room, outside the activities: a tap
-      # never turns the TV on or off. TODO: the entity ids are guesses; list
-      # the real ones with: docker exec app-armrest /armrest entities -url http://192.168.1.88
+      # Lights and blinds of the living room, outside the activities: a tap never turns the TV on or off. The lights
+      # are the Living Room group of Hue; the blinds are the North and East blinds (SwitchBot Blind Tilt), not the
+      # office blind. List the entities with: docker exec app-armrest /armrest entities -url http://192.168.1.88
       controls:
-        - { id: lights, label: lights, entity: light.living_room }
-        - { id: blinds, label: blinds, entity: cover.living_room_blinds }
+        - { id: lights, label: lights, entity: light.living_room_living_room }
+        - id: blinds
+          label: blinds
+          entities: [cover.blind_tilt_3142, cover.blind_tilt_08d7, cover.blind_tilt_4532, cover.blind_tilt_e075, cover.blind_tilt_23f1]
       scenes:
         - { id: theatre, label: theatre, entity: scene.theatre }
       activities:
@@ -106,7 +112,7 @@ services:
     logging: *logging-config
 
   application:
-    image: ghcr.io/worldofzero/armrest:0.1.3
+    image: ghcr.io/worldofzero/armrest:0.1.4
     network_mode: service:tailscale # The LAN address and the tailnet
     container_name: app-armrest
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
@@ -114,6 +120,7 @@ services:
     environment:
       TZ: America/Los_Angeles
       ARMREST_HASS_TOKEN: ${ARMREST_HASS_TOKEN}
+      ARMREST_YOUTUBE_KEY: ${ARMREST_YOUTUBE_KEY:-}
     configs:
       - source: setup
         target: /config/setup.yaml

@@ -36,7 +36,10 @@ minerva itself cannot reach `192.168.1.215` (kernel macvlan isolation). Test the
    - Add a local DNS record (Settings, Routing, DNS): `armrest.comet-stork.ts.net`, A, `192.168.1.215`.
 6. In Roon, Settings, Extensions: enable Armrest.
 7. Write the NFC tag with `https://armrest.comet-stork.ts.net/`.
-8. Pair with the Shield. Run this, look at the TV, and type the code that the Shield shows:
+8. Optional, for the thumbnails of YouTube videos: in the Google Cloud console, create a project, enable the
+   **YouTube Data API v3**, and create an API key (restrict it to that API). Put it in the values file as
+   `ARMREST_YOUTUBE_KEY`. A search costs 100 of the 10,000 free units of a day, once for each video.
+9. Pair with the Shield. Run this, look at the TV, and type the code that the Shield shows:
 
    ```sh
    sudo docker exec -it app-armrest /armrest pair -config /config/setup.yaml -state /state shield
