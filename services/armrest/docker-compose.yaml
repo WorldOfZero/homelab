@@ -59,6 +59,13 @@ configs:
           adapter: roon
           address: 192.168.1.212:9330
           zone: Home Audio
+      # Search on the phone: films and shows of Jellyfin (they play in Moonfin, which opens when it is closed),
+      # music of Roon (in Home Audio, with the music activity), and videos of YouTube (they open in the YouTube app;
+      # each search costs 100 of the 10,000 free units of a day).
+      search:
+        - { source: jellyfin, label: watch, device: shield, app: moonfin }
+        - { source: roon, label: music, device: music, activity: music }
+        - { source: youtube, label: youtube, device: shield }
       # Lights and blinds of the living room, outside the activities: a tap never turns the TV on or off. The lights
       # are the Living Room group of Hue; the blinds are the North and East blinds (SwitchBot Blind Tilt), not the
       # office blind. List the entities with: docker exec app-armrest /armrest entities -url http://192.168.1.88
@@ -120,7 +127,7 @@ services:
     logging: *logging-config
 
   application:
-    image: ghcr.io/worldofzero/armrest:0.1.14
+    image: ghcr.io/worldofzero/armrest:0.1.15
     network_mode: service:tailscale # The LAN address and the tailnet
     container_name: app-armrest
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
