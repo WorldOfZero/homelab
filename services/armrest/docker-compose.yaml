@@ -120,7 +120,7 @@ services:
     logging: *logging-config
 
   application:
-    image: ghcr.io/worldofzero/armrest:0.1.11
+    image: ghcr.io/worldofzero/armrest:0.1.13
     network_mode: service:tailscale # The LAN address and the tailnet
     container_name: app-armrest
     user: "65532:65532" # The image's own non-root user - the state folder must be owned by it
